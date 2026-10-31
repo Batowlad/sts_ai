@@ -19,8 +19,8 @@
 #        on the instance to see the max CUDA it supports), and bump the torch tag.
 #        For CPU-only work (random-policy rollout collection, eval) you can
 #        swap this for a much smaller base:  FROM python:3.12-slim
-# The -runtime tag has no nvcc. If vLLM/FlashInfer fails at runtime with a JIT
-# compile error or "nvcc not found", switch to the matching -devel tag.
+# The -runtime tag has no nvcc, but -devel is not needed: nvcc comes from the pip
+# CUDA wheels instead (see CUDA_HOME below).
 FROM pytorch/pytorch:2.13.0-cuda13.2-cudnn9-runtime
 
 # Non-interactive apt + no .pyc clutter + unbuffered logs for live training output
@@ -51,6 +51,18 @@ ENV VIRTUAL_ENV=/opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
 COPY requirements.txt ./
 RUN uv pip install --no-cache -r requirements.txt
+
+# FlashInfer (vLLM's top-p/top-k sampler) JIT-compiles its kernels on first use, so
+# it needs nvcc. The pip wheels ship one (cuda-toolkit[nvcc] in requirements.txt)
+# under site-packages/nvidia/cu13, but not on PATH, so FlashInfer can't find it.
+# The pip layout is also missing two links a real toolkit has: FlashInfer links
+# against $CUDA_HOME/lib64, and the wheels ship libcudart.so.13 with no libcudart.so.
+# The python3.12 in the path is the base image's Python; update it if that changes.
+ENV CUDA_HOME=/opt/venv/lib/python3.12/site-packages/nvidia/cu13
+ENV PATH="$CUDA_HOME/bin:$PATH"
+RUN ln -s lib "$CUDA_HOME/lib64" \
+    && ln -s libcudart.so.13 "$CUDA_HOME/lib/libcudart.so" \
+    && nvcc --version
 
 # --- Build the slaythespire module ------------------------------------------
 # Copy only the engine (not the whole repo) so this layer is cached and doesn't

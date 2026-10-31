@@ -26,9 +26,10 @@ class Policy:
         self.system_prompt = (SYSTEM_PROMPT if self.cfg.policy.system_prompt == "strategy"
                               else SYSTEM_PROMPT_NO_STRATEGY)
         self.model = LLM(model=self.cfg.policy.model,
-                   dtype=torch.bfloat16,
-                   trust_remote_code=True,
-#                  quantization="bitsandbytes" - for now commented out, not sure if it will be necessary tbh
+                    dtype=torch.bfloat16,
+                    trust_remote_code=True,
+#                   quantization="bitsandbytes" - for now commented out, not sure if it will be necessary tbh
+                    gpu_memory_utilization=0.7
                     )
         self.tokenizer = self.model.get_tokenizer()
         self.sampling_params = SamplingParams(temperature=self.cfg.policy.temperature, top_p=self.cfg.policy.top_p, max_tokens=self.cfg.policy.max_tokens, logprobs=0)

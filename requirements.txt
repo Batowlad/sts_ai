@@ -27,3 +27,10 @@ pyyaml
 
 vllm-bnb-plugin; sys_platform == "linux"
 vllm==0.30; sys_platform == "linux"
+
+# nvcc for FlashInfer's JIT kernels (see CUDA_HOME in the Dockerfile). vllm pulls in
+# nvidia-cuda-nvcc unpinned (via humming-kernels[cu13]), so it resolves to the newest
+# release, while torch pins the CUDA runtime headers to cuda-toolkit==13.0.3. CCCL
+# refuses to compile when the two differ. This pins nvcc + crt + nvvm to torch's
+# version. Bump it together with vllm: match the cuda-toolkit pin in torch's metadata.
+cuda-toolkit[nvcc]==13.0.3; sys_platform == "linux"
