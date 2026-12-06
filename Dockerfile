@@ -7,9 +7,12 @@
 #
 # Build:  docker build -t sts-agent .
 # Run (GPU): docker run --gpus all --ipc=host -it --rm -v "$PWD/data:/app/data" \
-#                -v hf-cache:/root/.cache/huggingface sts-agent
+#                -v hf-cache:/root/.cache/huggingface \
+#                -v flashinfer-cache:/root/.cache/flashinfer sts-agent
 #   --ipc=host: vLLM passes data between its processes through shared memory,
 #   and Docker's default 64 MB /dev/shm is too small (or use --shm-size=8g).
+#   flashinfer-cache: keeps FlashInfer's JIT-compiled kernels, so a fresh --rm
+#   container doesn't spend ~1 min recompiling them at startup.
 # Run (CPU): docker run -it --rm sts-agent
 # =============================================================================
 

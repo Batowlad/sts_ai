@@ -265,6 +265,7 @@ final `COPY . .` and the import check rerun. A successful build prints
 docker run --gpus all --ipc=host -it --rm `
   -v "${PWD}/data:/app/data" `
   -v hf-cache:/root/.cache/huggingface `
+  -v flashinfer-cache:/root/.cache/flashinfer `
   sts-agent
 ```
 * `--gpus all`: expose the GPU. `-it`: interactive shell (`CMD` is `bash`).
@@ -280,6 +281,13 @@ docker run --gpus all --ipc=host -it --rm `
   models (Llama, Gemma), also pass `-e HF_TOKEN=$env:HF_TOKEN`. To see it or free
   the space: `docker volume ls` / `docker volume rm hf-cache`. For cloud machines,
   the Dockerfile has a commented-out block that builds the weights into the image.
+* `-v flashinfer-cache:...`: a named volume for FlashInfer's compiled kernels.
+  vLLM samples with FlashInfer, which compiles its CUDA kernels with nvcc the
+  first time it needs them (about a minute at startup). Without the volume, `--rm`
+  throws them away and every run compiles them again. The cache is split by
+  FlashInfer version and GPU architecture, so upgrading vllm just compiles into a
+  new subfolder. If a compile ever goes wrong, `docker volume rm flashinfer-cache`
+  resets it.
 * The backtick is PowerShell line continuation. In `cmd.exe`, use one line and
   `%cd%` instead of `${PWD}`.
 
@@ -298,6 +306,7 @@ docker run --gpus all --ipc=host -it --rm `
   -v "${PWD}:/app" `
   -v /app/sts_lightspeed/build `
   -v hf-cache:/root/.cache/huggingface `
+  -v flashinfer-cache:/root/.cache/flashinfer `
   sts-agent
 ```
 * `-v "${PWD}:/app"`: your host checkout replaces the image's copy, so Python
