@@ -1,7 +1,8 @@
 # Eval metrics
 
 What to measure when comparing policies or prompt formats, and the factors that move
-the numbers. `eval/metrics.py` will compute these once `eval/evaluate.py` can run games.
+the numbers. `eval/metrics.py` will compute these once `eval/evaluate.py` can run games;
+`eval/eval_plan.md` is how that harness gets built and how to read its numbers.
 
 ## Outcome metrics
 
