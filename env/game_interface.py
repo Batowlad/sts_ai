@@ -88,12 +88,18 @@ from game_data.status_data import status_text
 from game_data.status_data.status_text import describe_status, status_glossary
 
 class GameInterface:
-    def __init__(self):
-        self.gc = sts.GameContext(sts.CharacterClass.IRONCLAD, 42, 0)
-        self.bc = sts.BattleContext()
-        self.bc_initiated = False
+    def __init__(self, character="IRONCLAD", seed: int = 42, ascension: int = 0):
+        """A fresh run. `character` is a CharacterClass or its name.
+
+        The defaults are the game this used to hardcode, so a bare `GameInterface()` is
+        still seed 42; eval and rollouts pass the seed they want.
+        """
+        self.character = _character_class(character)
+        self.seed = seed
+        self.ascension = ascension
         self._map_key = None
         self._map = None
+        self.reset()
 
     @property
     def map(self):
@@ -141,10 +147,35 @@ class GameInterface:
         return render_action_options(self.legal_action_options(), _tail(self.gc.screen_state))
 
 
-    def reset(self):
-        self.gc = new_game()
+    def reset(self, seed: int | None = None, character=None, ascension: int | None = None):
+        """Start a new run. Anything left out keeps its current value, so a bare `reset()`
+        replays the same seed - it used to fall back to seed 42 whatever the interface
+        was built with."""
+        if seed is not None:
+            self.seed = seed
+        if character is not None:
+            self.character = _character_class(character)
+        if ascension is not None:
+            self.ascension = ascension
+        self.gc = new_game(self.character, self.seed, self.ascension)
         self.bc = sts.BattleContext()
         self.bc_initiated = False
+
+    @property
+    def done(self) -> bool:
+        """True once the run is over, won or lost.
+
+        Reads `gc.outcome`, the run's result. A fight has its own (`bc.outcome`, shown as
+        `Observation.combat.outcome`), where PLAYER_VICTORY means one battle won, not the
+        run. `legal_action_options()` is empty once this is True; empty while it is
+        False is an engine error (an unimplemented card-select task), not the end.
+        """
+        return self.gc.outcome != sts.GameOutcome.UNDECIDED
+
+    @property
+    def run_outcome(self) -> str:
+        """'UNDECIDED', 'PLAYER_VICTORY' or 'PLAYER_LOSS', for the run as a whole."""
+        return _tail(self.gc.outcome)
 
     def view_map(self):
         """The engine's ASCII map with your current node marked 'X'.
@@ -251,6 +282,10 @@ class GameInterface:
     def step(self, action):
         """Take one action: an `ActionOption.key` string, an index into `legal_actions()`,
         an `ActionOption`, or an engine `Action` / `GameAction`."""
+        if self.done:
+            # A loss leaves gc on the BATTLE screen with bc already exited, so the branch
+            # below would start a fresh fight for a dead character.
+            raise RuntimeError(f"the run is over ({self.run_outcome}); reset() to start another")
         in_combat = self.gc.screen_state == sts.ScreenState.BATTLE
         if in_combat: # WHEN IN BATTLE
             # gc stays on the BATTLE screen all fight; decisions go through bc.
@@ -684,11 +719,27 @@ def _describe_select_screen(a, gc):
     return f"{verb} {card}"
 
 
-def new_game(character=None, seed: int = 42, ascension: int = 0):
-    """Create a fresh GameContext (defaults to Ironclad)."""
+def _character_class(character):
+    """A CharacterClass, its name in any case ('ironclad'), or None for Ironclad.
+
+    Names because that is what `configs/default.yaml` holds (`env.character`).
+    """
     if character is None:
-        character = sts.CharacterClass.IRONCLAD
-    return sts.GameContext(character, seed, ascension)
+        return sts.CharacterClass.IRONCLAD
+    if isinstance(character, str):
+        try:
+            return sts.CharacterClass.__members__[character.upper()]
+        except KeyError:
+            raise ValueError(
+                f"unknown character {character!r}; "
+                f"expected one of {sorted(sts.CharacterClass.__members__)}"
+            ) from None
+    return character
+
+
+def new_game(character=None, seed: int = 42, ascension: int = 0):
+    """Create a fresh GameContext. `character` as for `_character_class` (Ironclad)."""
+    return sts.GameContext(_character_class(character), seed, ascension)
 
 def describe(a, gc):
     if a.is_potion_action:

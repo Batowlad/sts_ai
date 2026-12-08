@@ -29,20 +29,23 @@ pybind objects --observe.py--> Observation / ActionOption --render.py--> str
 from dataclasses import asdict
 from env.game_interface import GameInterface
 
-gi = GameInterface()
+gi = GameInterface(seed=7)            # character="IRONCLAD", ascension=0 by default
 obs = gi.observe()                    # Observation - detached snapshot
 opts = gi.legal_action_options()      # tuple[ActionOption, ...] - typed legal moves
 row = asdict(obs)                     # plain dict, straight into json.dumps
 gi.step(opts[0])                      # step by option, index, or engine Action
+gi.done, gi.run_outcome               # run over? 'PLAYER_LOSS' / 'PLAYER_VICTORY'
+gi.reset(seed=8)                      # new run; a bare reset() replays the same seed
 ```
 
 * `env/game_types.py` — the dataclasses. No engine import, so it stays cycle-free.
 * `env/observe.py` — builders. The only module that imports both sides.
 * `env/render.py` — `render(obs) -> str`. Pure, so it is testable without the engine.
 * `env/state_encoder.py` — `encode_state(gi)` is now `render(build_observation(gi))`.
-* `env/action_parser.py` — `parse_structured_action(text, gi)` reads the policy's JSON
-  commitment; `parse_action(text, gi, encode_state)` is the natural-language path, kept
-  for the describe/view queries and the REPL.
+* `env/action_parser.py` — `parse_decision(text, legal_keys)` reads the policy's JSON
+  commitment without touching the engine; `parse_structured_action(text, gi)` checks it
+  against the legal options and steps. `parse_action(text, gi, encode_state)` is the
+  natural-language path, kept for the describe/view queries and the REPL.
 
 `step()` takes an `ActionOption.key` (`'play_card:BASH->0'`), an `ActionOption`, an
 index, or an engine action. Keys are what the prompt lists and what the policy answers

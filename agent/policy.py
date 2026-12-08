@@ -65,5 +65,5 @@ if __name__ == "__main__":
 
     cfg = load_config(args.config)
     policy = Policy(cfg)
-    gi = GameInterface()
+    gi = GameInterface(cfg.env.character, cfg.env.seed, cfg.env.ascension)
     print(policy.act(encode_state(gi), gi.legal_actions()))

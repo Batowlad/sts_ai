@@ -23,6 +23,7 @@ from env.action_parser import (
     get_func_words,
     get_funcs,
     parse_action,
+    parse_decision,
     parse_structured_action,
 )
 from env.game_interface import GameInterface, _card_name, sts
@@ -216,16 +217,65 @@ def test_each_battle_starts_clean():
     assert battles >= 2, f"only reached {battles} battles; the seed no longer covers the bug"
 
 
+def test_seed_picks_the_game():
+    """GameInterface() was seed 42 whatever you asked for, and reset() went back to 42 -
+    so 200 eval games would have been one game 200 times."""
+    a, b = GameInterface(seed=1), GameInterface(seed=2)
+    assert (a.gc.seed, b.gc.seed, GameInterface().gc.seed) == (1, 2, 42)
+    assert repr(a.map) != repr(b.map)
+    assert GameInterface(seed=1).observe() == a.observe()   # same seed, same start
+    assert GameInterface("ironclad", 1).observe() == a.observe()
+    _raises(ValueError, GameInterface, "NOT_A_CHARACTER", match="unknown character")
+
+    gi = GameInterface(seed=3)
+    gi.step(sorted(o.key for o in gi.legal_action_options())[0])
+    gi.reset()                                              # same seed again, from the top
+    assert gi.observe() == GameInterface(seed=3).observe()
+    gi.reset(seed=4)
+    assert gi.gc.seed == 4 and gi.observe() == GameInterface(seed=4).observe()
+
+
+def test_done_reads_the_run():
+    """Winning a fight must not end the episode; losing the run must, and a finished run
+    refuses to step rather than start a fight for a dead character."""
+    gi = GameInterface()
+    rng = random.Random(7)          # seed 42 + Random(7) is a walk known not to hang
+    fights_won = 0
+    for _ in range(2000):
+        if gi.done:
+            break
+        assert gi.run_outcome == "UNDECIDED"
+        was_in_battle = gi.bc_initiated
+        gi.step(rng.choice(gi.legal_action_options()))
+        if was_in_battle and not gi.bc_initiated and not gi.done:
+            fights_won += 1
+    assert gi.done and gi.run_outcome in ("PLAYER_LOSS", "PLAYER_VICTORY")
+    assert fights_won >= 1, "no fight won before the run ended; pick another walk"
+    assert gi.observe().outcome == gi.run_outcome and not gi.legal_action_options()
+    _raises(RuntimeError, gi.step, 0, match="run is over")
+
+
+def test_parse_decision_needs_no_engine():
+    """Legality is checked against keys the caller already holds, so a policy mistake
+    (ActionFormatError) and an engine failure (anything step() raises) stay apart."""
+    text = 'Nothing affordable. {"action": "end_turn", "note": "pass"}'
+    assert parse_decision(text) == "end_turn"
+    assert parse_decision(text, {"end_turn", "play_card:BASH->0"}) == "end_turn"
+    _raises(ActionFormatError, parse_decision, text, {"play_card:BASH->0"},
+            match="not a legal action on")
+
+
 def test_structured_action_is_read_out_of_reasoning():
     """Free reasoning, then the commitment; a JSON example mid-thought must not win."""
     gi = GameInterface()
     key = sorted(o.key for o in gi.legal_action_options())[0]
     before = {o.key for o in gi.legal_action_options()}
-    parse_structured_action(
+    played = parse_structured_action(
         f'I could answer with {{"action": "something else"}}, but I will not.\n'
         f'```json\n{{"action": "{key}", "note": "reasoned"}}\n```',
         gi,
     )
+    assert played == key
     assert {o.key for o in gi.legal_action_options()} != before
 
 

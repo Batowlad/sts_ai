@@ -1,8 +1,9 @@
 """Model text -> legal game action, in two dialects.
 
-`parse_structured_action` is what a policy under training uses: free reasoning, then a
-JSON object naming one `ActionOption.key`. It is exact - the key either is in the legal
-set or it is not - which is what keeps a misread action out of the reward signal.
+`parse_decision` is what a policy under training uses: free reasoning, then a JSON object
+naming one `ActionOption.key`. It is exact - the key either is in the legal set or it is
+not - which is what keeps a misread action out of the reward signal. It never touches the
+engine; `parse_structured_action` is the parse-check-step convenience on top of it.
 
 `parse_action` is the natural-language path, kept for the describe/view queries (card
 text, the map, the deck) and for typing at a REPL. It resolves names the model actually
@@ -295,12 +296,17 @@ def _json_objects(text: str):
         i = text.find("{", end)
 
 
-def parse_structured_action(text: str, gi):
-    """Policy output -> the action taken, via the JSON object the text ends with.
+def parse_decision(text: str, legal_keys=None) -> str:
+    """Policy output -> the key it commits to, via the JSON object the text ends with.
 
-    Reasoning is free text and is ignored; the last top-level JSON object is the
-    commitment. Raises `ActionFormatError` for anything the policy got wrong, so the
-    caller can reward it rather than handle three exception types.
+    Pure: no engine, no step. Reasoning is free text and is ignored; the last top-level
+    JSON object is the commitment. Raises `ActionFormatError` for anything the policy got
+    wrong, so the caller can score it rather than handle three exception types.
+
+    With `legal_keys` (the keys of the options the caller just enumerated), a key outside
+    that set is the policy's mistake too. Checking here, before `step()`, is what lets an
+    eval count a bad answer and an engine failure separately: whatever `step()` raises
+    for a key that passed is ours, not the model's.
     """
     objects = list(_json_objects(text))
     if not objects:
@@ -311,9 +317,21 @@ def parse_structured_action(text: str, gi):
     except ValidationError as exc:
         raise ActionFormatError(f"malformed action object {objects[-1]!r}\n{exc}") from None
 
-    try:
-        return gi.step(decision.action)
-    except ValueError as exc:
-        # step() raises ValueError for an unknown key, an option from another screen and
-        # one the engine rejects. All three are the policy's mistake, not ours.
-        raise ActionFormatError(str(exc)) from None
+    if legal_keys is not None and decision.action not in legal_keys:
+        raise ActionFormatError(
+            f"{decision.action!r} is not a legal action on this screen. "
+            f"Legal keys: {sorted(legal_keys)}"
+        )
+    return decision.action
+
+
+def parse_structured_action(text: str, gi) -> str:
+    """`parse_decision` against the options legal now, then step. Returns the key played.
+
+    The legality check is the same lookup `step()` does for a key, so a key that passes
+    always resolves; an exception from `step()` after that is an engine-side failure
+    and propagates as-is rather than being blamed on the policy.
+    """
+    key = parse_decision(text, {o.key for o in gi.legal_action_options()})
+    gi.step(key)
+    return key
