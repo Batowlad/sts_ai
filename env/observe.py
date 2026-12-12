@@ -428,14 +428,16 @@ def build_observation(gi) -> Observation:
     # bc keeps its own copy of the belt and only writes it back on exit_battle, so
     # gc.potions goes stale mid-fight.
     belt = gi.bc.potions if in_combat else gc.potions
+    # Same for HP: mid-fight gc still holds what you walked in with.
+    body = gi.bc.player if in_combat else gc
     keys = (("ruby", gc.red_key), ("emerald", gc.green_key), ("sapphire", gc.blue_key))
 
     common = dict(
         screen=_tail(ss),
         floor=gc.floor_num,
         act=gc.act,
-        cur_hp=gc.cur_hp,
-        max_hp=gc.max_hp,
+        cur_hp=body.cur_hp,
+        max_hp=body.max_hp,
         gold=gc.gold,
         outcome=_tail(gc.outcome),
         potion_count=gc.potion_count,

@@ -255,6 +255,22 @@ def test_done_reads_the_run():
     _raises(RuntimeError, gi.step, 0, match="run is over")
 
 
+def test_hp_is_current_mid_fight():
+    """gc keeps the HP from before the fight until it ends, so the prompt's top line said
+    85/85 while the combat block said 9/85."""
+    gi = GameInterface()
+    rng = random.Random(7)          # same walk as test_done_reads_the_run
+    hurt = 0
+    while not gi.done:
+        if gi.bc_initiated:
+            obs, player = gi.observe(), gi.bc.player
+            assert (obs.cur_hp, obs.max_hp) == (player.cur_hp, player.max_hp)
+            assert f"HP: {player.cur_hp}/{player.max_hp}" in render(obs)
+            hurt += player.cur_hp != gi.gc.cur_hp
+        gi.step(rng.choice(gi.legal_action_options()))
+    assert hurt, "never took damage mid-fight; the walk no longer covers the bug"
+
+
 def test_parse_decision_needs_no_engine():
     """Legality is checked against keys the caller already holds, so a policy mistake
     (ActionFormatError) and an engine failure (anything step() raises) stay apart."""
