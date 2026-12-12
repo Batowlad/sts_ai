@@ -33,7 +33,7 @@ It comes in three layers, cheapest first:
 | Step | What | State |
 |---|---|---|
 | 0 | `env/` prerequisites | done (2026-11-10) |
-| 1 | One episode, random policy | todo |
+| 1 | One episode, random policy | done (2026-12-21) |
 | 2 | Crash-safe storage | todo |
 | 3 | Lockstep batching, worker processes | todo |
 | 4 | Seed files | todo |
@@ -66,7 +66,7 @@ baseline.
 Tests: `test_seed_picks_the_game`, `test_done_reads_the_run`,
 `test_parse_decision_needs_no_engine` in `tests/test_typed_layer.py`.
 
-### Step 1: one episode, random policy
+### Step 1: one episode, random policy (done)
 
 Fix the policy interface first, batched from day one even when the batch is 1:
 
@@ -112,7 +112,14 @@ Put the runner where both callers can reach it, e.g. `agent/runner.py`.
 `data/collect_rollouts.py` becomes a thin wrapper that runs it on training seeds: eval is
 rollouts on held-out seeds with no training, so there is one loop, not two.
 
-Done when 50 random games give sensible floors.
+Built as `agent/interface.py` (`Query`, `Completion`, `Policy`), `agent/random_policy.py`
+and `agent/runner.py`. The runner's `Episode` splits the loop into `query()` and `apply()`
+so step 3 can advance many games per policy call. `data/collect_rollouts.py` is still a
+stub; it needs step 2's storage.
+
+Checked with 50 random games (seeds 100-149, one process each): all finished, no wins,
+median floor 3, mean 3.7, max 13. Tests: `tests/test_runner.py`. Play one with
+`python -m agent.runner --seed 7`.
 
 ### Step 2: crash-safe storage
 

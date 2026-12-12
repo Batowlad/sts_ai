@@ -6,7 +6,7 @@ LLM agent for Slay the Spire, on top of the vendored `sts_lightspeed` C++ engine
 ```
 env/        # game_interface (wraps sts_lightspeed), game_types, observe, render,
             #   state_encoder, action_parser
-agent/      # policy (LLM-as-policy), prompts
+agent/      # policies (LLM, random), prompts, episode runner
 data/       # collect_rollouts.py + generated datasets
 training/   # sft, rl (GRPO/PPO), reward
 eval/       # evaluate, metrics
@@ -62,7 +62,7 @@ generated JSON tables once at import, and `configs/config.py` validates the YAML
 The per-step types stay plain dataclasses: they are built thousands of times per
 rollout from data the C++ engine already validated.
 
-Tests: `python tests/test_typed_layer.py`.
+Tests: `python tests/test_typed_layer.py` and `python tests/test_runner.py`.
 
 ## Building the engine
 
