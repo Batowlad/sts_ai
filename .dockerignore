@@ -28,5 +28,6 @@ __pycache__/
 # Generated data & notebooks (mount these as volumes at runtime instead)
 data/*
 !data/.gitkeep
+results/
 notebooks/*
 !notebooks/.gitkeep

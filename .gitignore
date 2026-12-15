@@ -34,3 +34,6 @@ Thumbs.db
 
 
 *.jsonl
+
+# ---- Eval runs (agent/storage.py) ----
+results/

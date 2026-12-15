@@ -34,7 +34,7 @@ It comes in three layers, cheapest first:
 |---|---|---|
 | 0 | `env/` prerequisites | done (2026-11-10) |
 | 1 | One episode, random policy | done (2026-12-21) |
-| 2 | Crash-safe storage | todo |
+| 2 | Crash-safe storage | done (2026-12-21) |
 | 3 | Lockstep batching, worker processes | todo |
 | 4 | Seed files | todo |
 | 5 | `eval/metrics.py` | todo |
@@ -115,13 +115,13 @@ rollouts on held-out seeds with no training, so there is one loop, not two.
 Built as `agent/interface.py` (`Query`, `Completion`, `Policy`), `agent/random_policy.py`
 and `agent/runner.py`. The runner's `Episode` splits the loop into `query()` and `apply()`
 so step 3 can advance many games per policy call. `data/collect_rollouts.py` is still a
-stub; it needs step 2's storage.
+stub.
 
 Checked with 50 random games (seeds 100-149, one process each): all finished, no wins,
 median floor 3, mean 3.7, max 13. Tests: `tests/test_runner.py`. Play one with
 `python -m agent.runner --seed 7`.
 
-### Step 2: crash-safe storage
+### Step 2: crash-safe storage (done)
 
 ```
 results/<run_id>/
@@ -135,6 +135,18 @@ results/<run_id>/
 - Resume: read `games.jsonl` on start and skip seeds already in it. A crash or a
   reboot then costs one game, not three hours.
 - `steps.jsonl` is the SFT data source too, so keep it complete (prompt, raw output).
+
+Built as `RunStore` in `agent/storage.py`. A game's steps are written before its
+`games.jsonl` line, so a crash only leaves a tail that the next open cuts off. Resuming
+with a different config or policy is refused; a different commit or vLLM version is a
+warning, and `meta.json` lists the versions of every session. One writer per run.
+
+Not covered: a seed that hangs the engine hangs again on resume. That needs step 3's
+timeouts.
+
+Checked by killing a 50-game run three times and resuming: same games and steps as an
+uninterrupted run. Tests: `tests/test_storage.py`. Try it with
+`python -m agent.runner --seed 7 8 9 --out results/random-test`.
 
 ### Step 3: lockstep batching and worker processes
 

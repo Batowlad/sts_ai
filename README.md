@@ -6,7 +6,7 @@ LLM agent for Slay the Spire, on top of the vendored `sts_lightspeed` C++ engine
 ```
 env/        # game_interface (wraps sts_lightspeed), game_types, observe, render,
             #   state_encoder, action_parser
-agent/      # policies (LLM, random), prompts, episode runner
+agent/      # policies (LLM, random), prompts, episode runner, run storage
 data/       # collect_rollouts.py + generated datasets
 training/   # sft, rl (GRPO/PPO), reward
 eval/       # evaluate, metrics
@@ -62,7 +62,8 @@ generated JSON tables once at import, and `configs/config.py` validates the YAML
 The per-step types stay plain dataclasses: they are built thousands of times per
 rollout from data the C++ engine already validated.
 
-Tests: `python tests/test_typed_layer.py` and `python tests/test_runner.py`.
+Tests: `python tests/test_typed_layer.py`, `python tests/test_runner.py` and
+`python tests/test_storage.py`.
 
 ## Building the engine
 
@@ -267,6 +268,7 @@ final `COPY . .` and the import check rerun. A successful build prints
 ```powershell
 docker run --gpus all --ipc=host -it --rm `
   -v "${PWD}/data:/app/data" `
+  -v "${PWD}/results:/app/results" `
   -v hf-cache:/root/.cache/huggingface `
   -v flashinfer-cache:/root/.cache/flashinfer `
   sts-agent

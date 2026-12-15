@@ -6,7 +6,8 @@ Eval and rollout collection both go through here; they differ only in the seeds.
 
 or, from the repo root:
 
-    python -m agent.runner --seed 7
+    python -m agent.runner --seed 7                                 # print the record
+    python -m agent.runner --seed 7 8 9 --out results/random-test   # save, or resume
 
 The engine can hang inside a C++ call on some seeds and Python cannot interrupt that, so
 run many seeds with one process and a timeout per game.
@@ -15,13 +16,18 @@ from __future__ import annotations
 
 import random
 import time
+from collections.abc import Iterable
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 from agent.interface import Completion, Policy, Query
 from configs.config import RunConfig
 from env.action_parser import ActionFormatError, parse_decision
 from env.game_interface import GameInterface
 from env.render import render, render_action_options
+
+if TYPE_CHECKING:       # storage imports the records from here
+    from agent.storage import RunStore
 
 FINISHED = "finished"               # the run ended, won or lost
 TRUNCATED = "truncated"             # hit max_steps, e.g. a policy stuck in a loop
@@ -188,21 +194,42 @@ def run_episode(seed: int, policy: Policy, cfg: RunConfig) -> tuple[GameRecord, 
     return episode.record(), episode.steps
 
 
-if __name__ == "__main__":
+def run_seeds(seeds: Iterable[int], policy: Policy, cfg: RunConfig, store: RunStore) -> None:
+    """Play every seed `store` doesn't have yet, saving each game as it ends."""
+    for seed in dict.fromkeys(seeds):       # a repeated seed is one game, not two
+        if seed not in store.done:
+            store.append(*run_episode(seed, policy, cfg))
+
+
+def main() -> None:
     import argparse
     import json
     from dataclasses import asdict
 
     from agent.random_policy import RandomPolicy
+    from agent.storage import RunStore
     from configs.config import load_config
 
-    parser = argparse.ArgumentParser(description="Play one game with the random policy.")
+    parser = argparse.ArgumentParser(description="Play games with the random policy.")
     parser.add_argument("--config", default=None, help="YAML config (default: configs/default.yaml)")
-    parser.add_argument("--seed", type=int, default=None, help="game seed (default: env.seed)")
+    parser.add_argument("--seed", type=int, nargs="+", help="game seeds (default: env.seed)")
     parser.add_argument("--policy-seed", type=int, default=0)
+    parser.add_argument("--out", default=None,
+                        help="run directory to save to, or resume; without it, just print")
     args = parser.parse_args()
 
     cfg = load_config(args.config)
-    seed = cfg.env.seed if args.seed is None else args.seed
-    game, _ = run_episode(seed, RandomPolicy(args.policy_seed), cfg)
-    print(json.dumps(asdict(game)))
+    seeds = args.seed or [cfg.env.seed]
+    policy = RandomPolicy(args.policy_seed)
+    if args.out is None:
+        for seed in seeds:
+            print(json.dumps(asdict(run_episode(seed, policy, cfg)[0])), flush=True)
+        return
+    store = RunStore(args.out, cfg, policy={"kind": "random", "policy_seed": args.policy_seed})
+    print(f"{len(store.done & set(seeds))} of {len(set(seeds))} seeds already done")
+    run_seeds(seeds, policy, cfg, store)
+    print(f"{len(store.done)} games in {store.dir}")
+
+
+if __name__ == "__main__":
+    main()
