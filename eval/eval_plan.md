@@ -36,8 +36,8 @@ It comes in three layers, cheapest first:
 | 1 | One episode, random policy | done (2026-12-21) |
 | 2 | Crash-safe storage | done (2026-12-21) |
 | 3 | Lockstep batching, worker processes | todo |
-| 4 | Seed files | todo |
-| 5 | `eval/metrics.py` | todo |
+| 4 | Seed files | done (2026-12-22) |
+| 5 | `eval/metrics.py` | done (2026-12-22) |
 | 6 | CLI and config | todo |
 
 ## Build order
@@ -175,7 +175,7 @@ while live or queue:
 - vLLM prefix caching (on by default in recent versions; check) stores the system
   prompt once for every game, since it is the same prefix on every query.
 
-### Step 4: seed files
+### Step 4: seed files (done)
 
 Generate once, commit, never edit:
 
@@ -185,7 +185,11 @@ Generate once, commit, never edit:
 Draw both from a range training never uses, e.g. eval seeds >= 1,000,000 and training
 seeds below. Tuning a prompt until the test set looks good is overfitting to it.
 
-### Step 5: `eval/metrics.py`
+`eval/seeds.py` has the draw, `load_seeds()` and `EVAL_SEED_MIN`. A test fails if either
+file is edited. Nothing enforces the training side yet: `data/collect_rollouts.py` should
+reject seeds >= `EVAL_SEED_MIN` once it exists.
+
+### Step 5: `eval/metrics.py` (done)
 
 Pure functions over the `games.jsonl` rows, no engine and no model.
 
@@ -203,6 +207,15 @@ Pure functions over the `games.jsonl` rows, no engine and no model.
     other). That is exact McNemar, without adding statsmodels.
 
 Test these on fake data with a known answer before pointing them at real runs.
+
+Unfinished games are not dropped: they score the floor they reached and count as not won.
+Tests: `tests/test_metrics.py`, including a simulated check that comparing a policy with
+itself comes out significant about 5% of the time.
+
+First look on real games (50 pairs, seeds 100-149, not the dev set): random vs random
+with another policy seed, floor difference -0.36 [-1.28, 0.46], p = 0.56; random vs always
+the first legal key, -2.68 [-3.54, -2.02], p < 0.001. The checks of record, under "Testing the
+eval itself", still have to run on the dev seeds through the finished harness.
 
 ### Step 6: CLI and config
 

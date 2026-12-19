@@ -62,8 +62,8 @@ generated JSON tables once at import, and `configs/config.py` validates the YAML
 The per-step types stay plain dataclasses: they are built thousands of times per
 rollout from data the C++ engine already validated.
 
-Tests: `python tests/test_typed_layer.py`, `python tests/test_runner.py` and
-`python tests/test_storage.py`.
+Tests: `python tests/test_typed_layer.py`, and the same for `test_runner.py`,
+`test_storage.py` and `test_metrics.py`.
 
 ## Building the engine
 
@@ -91,7 +91,10 @@ import from a python.org / MSVC Python.
      mingw-w64-x86_64-cmake \
      mingw-w64-x86_64-ninja \
      mingw-w64-x86_64-python \
-     mingw-w64-x86_64-python-pip
+     mingw-w64-x86_64-python-pip \
+     mingw-w64-x86_64-python-pydantic \
+     mingw-w64-x86_64-python-yaml \
+     mingw-w64-x86_64-python-scipy
    ```
 3. Initialize submodules (engine + pybind11 + json) if you haven't already:
    ```bash

@@ -19,11 +19,14 @@ bitsandbytes; sys_platform != "darwin"
 # against, and that interpreter is externally managed, so pip refuses. Install them
 # with pacman instead:
 #
-#   pacman -S mingw-w64-x86_64-python-pydantic mingw-w64-x86_64-python-yaml
+#   pacman -S mingw-w64-x86_64-python-pydantic mingw-w64-x86_64-python-yaml \
+#     mingw-w64-x86_64-python-scipy
 #
 # On macOS/Linux (or any venv build) the plain pip install below is fine.
 pydantic>=2
 pyyaml
+# eval/metrics.py. 1.15 is where bootstrap() started taking `rng`.
+scipy>=1.15
 
 vllm-bnb-plugin; sys_platform == "linux"
 vllm==0.30; sys_platform == "linux"
