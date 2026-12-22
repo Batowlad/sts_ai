@@ -13,8 +13,9 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 
+from agent.parallel import play_seeds
 from agent.random_policy import RandomPolicy
-from agent.runner import GameRecord, StepRecord, run_seeds
+from agent.runner import GameRecord, StepRecord
 from agent.storage import RunStore
 from configs.config import RunConfig
 
@@ -119,13 +120,13 @@ def test_interrupted_run_resumes_to_the_same_result(tmp):
     seeds = [100, 101, 102, 100]
     broken = _open(tmp / "broken")
     try:
-        run_seeds(seeds, DiesAt(), CFG, broken)
+        play_seeds(seeds, DiesAt(), CFG, broken, concurrency=1)
     except KeyboardInterrupt:
         pass
     assert broken.done == {100}
     resumed, straight = _open(tmp / "broken"), _open(tmp / "straight")
-    run_seeds(seeds, RandomPolicy(), CFG, resumed)
-    run_seeds(seeds, RandomPolicy(), CFG, straight)
+    play_seeds(seeds, RandomPolicy(), CFG, resumed, concurrency=1)
+    play_seeds(seeds, RandomPolicy(), CFG, straight, concurrency=1)
     assert resumed.done == {100, 101, 102} and resumed.steps() == straight.steps()
     assert [replace(g, wall_time=0) for g in resumed.games()] == \
            [replace(g, wall_time=0) for g in straight.games()]

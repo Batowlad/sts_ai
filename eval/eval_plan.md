@@ -35,7 +35,7 @@ It comes in three layers, cheapest first:
 | 0 | `env/` prerequisites | done (2026-11-10) |
 | 1 | One episode, random policy | done (2026-12-21) |
 | 2 | Crash-safe storage | done (2026-12-21) |
-| 3 | Lockstep batching, worker processes | todo |
+| 3 | Lockstep batching, worker processes | done (2026-12-27) |
 | 4 | Seed files | done (2026-12-22) |
 | 5 | `eval/metrics.py` | done (2026-12-22) |
 | 6 | CLI and config | todo |
@@ -114,7 +114,8 @@ rollouts on held-out seeds with no training, so there is one loop, not two.
 
 Built as `agent/interface.py` (`Query`, `Completion`, `Policy`), `agent/random_policy.py`
 and `agent/runner.py`. The runner's `Episode` splits the loop into `query()` and `apply()`
-so step 3 can advance many games per policy call. `data/collect_rollouts.py` is still a
+so step 3 could advance many games per policy call (step 3 then moved the engine half
+into `Game`). `data/collect_rollouts.py` is still a
 stub.
 
 Checked with 50 random games (seeds 100-149, one process each): all finished, no wins,
@@ -141,14 +142,13 @@ Built as `RunStore` in `agent/storage.py`. A game's steps are written before its
 with a different config or policy is refused; a different commit or vLLM version is a
 warning, and `meta.json` lists the versions of every session. One writer per run.
 
-Not covered: a seed that hangs the engine hangs again on resume. That needs step 3's
-timeouts.
+A seed that hangs the engine is recorded as `timeout` by step 3, so resuming skips it.
 
 Checked by killing a 50-game run three times and resuming: same games and steps as an
 uninterrupted run. Tests: `tests/test_storage.py`. Try it with
 `python -m agent.runner --seed 7 8 9 --out results/random-test`.
 
-### Step 3: lockstep batching and worker processes
+### Step 3: lockstep batching and worker processes (done)
 
 Only after step 1 works.
 
@@ -174,6 +174,17 @@ while live or queue:
   of the eval spec and goes in the config.
 - vLLM prefix caching (on by default in recent versions; check) stores the system
   prompt once for every game, since it is the same prefix on every query.
+
+Built as `play_seeds()` in `agent/parallel.py`. `Game` (engine) runs in the worker and
+`Episode` (parsing, logging) in the main process, so a killed worker loses no records. A
+worker process plays one game at a time and is reused for the next; it is only replaced
+after a hang or a crash. Workers are always spawned, so the script calling `play_seeds()`
+must import vLLM inside `main()`.
+
+Checked on Windows with 32 workers: 845 random games in 42 s, all finished, slowest round
+0.08 s against the 30 s timeout. The seed 1 hang above no longer reproduces, probably since
+each fight gets a fresh BattleContext, so hangs and crashes are only tested with simulated
+ones (`tests/test_parallel.py`). Not run on Linux/Docker yet.
 
 ### Step 4: seed files (done)
 

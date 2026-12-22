@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from agent.interface import Completion, Query
 from agent.random_policy import RandomPolicy
-from agent.runner import Episode, run_episode
+from agent.runner import Episode, Game, run_episode
 from configs.config import RunConfig
 
 SEED = 42       # a random game on this seed is known to finish
@@ -77,19 +77,34 @@ def test_engine_failures_are_not_the_policys():
     def broken(*_):
         raise IndexError("boom")
 
-    episode = Episode(SEED, _cfg())
-    query = episode.query()
-    episode.gi.step = broken
-    episode.apply(RandomPolicy().act_batch([query])[0])
-    assert episode.query() is None
-    game = episode.record()
-    assert (game.status, game.error) == ("engine_error", "IndexError: boom")
-    assert game.steps == 1 and game.invalid == 0    # the fatal action is still logged
+    game, episode = Game(SEED, _cfg()), Episode(SEED)
+    episode.update(game.turn())
+    key = episode.answer(RandomPolicy().act_batch([episode.query])[0])
+    game.gi.step = broken
+    episode.update(game.play(key))
+    record = episode.record()
+    assert (record.status, record.error) == ("engine_error", "IndexError: boom")
+    assert record.steps == 1 and record.invalid == 0    # the fatal action is still logged
 
-    episode = Episode(SEED, _cfg())
-    episode.gi.legal_action_options = lambda: ()
-    assert episode.query() is None
-    assert episode.record().status == "engine_error"
+    game = Game(SEED, _cfg())
+    game.gi.legal_action_options = lambda: ()
+    assert game.turn().status == "engine_error"
+
+
+def test_abort_keeps_the_last_known_position():
+    """What a hang leaves behind: the floor and HP of the last turn we heard about."""
+    episode = Episode(SEED)
+    turn = Game(SEED, _cfg()).turn()
+    episode.update(turn)
+    episode.abort("timeout", "silence")
+    record = episode.record()
+    assert episode.over and episode.query is None
+    assert (record.status, record.error, record.outcome) == ("timeout", "silence", "UNDECIDED")
+    assert (record.floor, record.hp, record.max_hp) == (turn.floor, turn.hp, turn.max_hp)
+
+    never = Episode(SEED)
+    never.abort("timeout", "silence")
+    assert never.record().floor == 0
 
 
 def test_policy_crash_is_not_a_result():

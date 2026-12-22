@@ -1,7 +1,7 @@
 """Crash-safe results on disk: one directory per run, one JSON line per game.
 
     store = RunStore("results/random-dev", cfg, policy={"kind": "random", "policy_seed": 0})
-    run_seeds(seeds, policy, cfg, store)        # skips whatever is already in there
+    play_seeds(seeds, policy, cfg, store)       # skips whatever is already in there
 
     <run_dir>/
       config.yaml     the resolved RunConfig
