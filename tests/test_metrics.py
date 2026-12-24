@@ -92,7 +92,8 @@ def test_floor_interval():
     half = 1.96 * floors.std(ddof=1) / math.sqrt(200)
     _near(ci.low, floors.mean() - half, 0.1)
     _near(ci.high, floors.mean() + half, 0.1)
-    assert ci == summarize(_floors(floors)).floor_mean      # no fresh randomness
+    # No fresh randomness, and the order the games ended in doesn't matter.
+    assert ci == summarize(_floors(floors)).floor_mean == summarize(_floors(floors)[::-1]).floor_mean
 
 
 def test_degenerate_runs():

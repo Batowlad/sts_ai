@@ -153,7 +153,8 @@ def _mean(values: Sequence[float]) -> Estimate:
         return Estimate(mean, float("nan"), float("nan"))   # one game says nothing about spread
     if len(set(values)) == 1:
         return Estimate(mean, mean, mean)       # BCa divides by the spread
-    ci = stats.bootstrap((values,), np.mean, method="BCa",
+    # sorted: games are saved in the order they ended, which must not move the interval.
+    ci = stats.bootstrap((sorted(values),), np.mean, method="BCa",
                          rng=np.random.default_rng(_BOOTSTRAP_SEED)).confidence_interval
     return Estimate(mean, float(ci.low), float(ci.high))
 

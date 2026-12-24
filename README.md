@@ -63,7 +63,17 @@ The per-step types stay plain dataclasses: they are built thousands of times per
 rollout from data the C++ engine already validated.
 
 Tests: `python tests/test_typed_layer.py`, and the same for `test_runner.py`,
-`test_storage.py`, `test_metrics.py` and `test_parallel.py`.
+`test_storage.py`, `test_metrics.py`, `test_parallel.py` and `test_eval_cli.py`.
+
+## Evaluating a policy
+```bash
+python -m eval.evaluate --name random-dev                    # the 50 dev seeds
+python -m eval.evaluate --name random-dev-2 --policy-seed 1
+python -m eval.compare results/random-dev results/random-dev-2
+```
+Runs land in `results/<name>/`. The same command again resumes an interrupted run. Settings
+are in `configs/default.yaml` (`policy:`, `eval:`); how to read the numbers is in
+`eval/eval_plan.md`. Only the random policy is wired in so far.
 
 ## Building the engine
 

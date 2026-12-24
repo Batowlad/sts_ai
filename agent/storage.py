@@ -1,6 +1,6 @@
 """Crash-safe results on disk: one directory per run, one JSON line per game.
 
-    store = RunStore("results/random-dev", cfg, policy={"kind": "random", "policy_seed": 0})
+    store = RunStore("results/random-dev", cfg, policy={"kind": "random"})
     play_seeds(seeds, policy, cfg, store)       # skips whatever is already in there
 
     <run_dir>/
@@ -20,7 +20,7 @@ import os
 import platform
 import shutil
 import subprocess
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
@@ -39,8 +39,8 @@ class RunStore:
     def __init__(self, run_dir: str | Path, cfg: RunConfig, policy: dict):
         """Start a run, or resume the one in `run_dir`.
 
-        `policy` is whatever identifies the policy beyond the config (its seed, dtype,
-        checkpoint...), JSON-able. Resuming with a different config or policy raises:
+        `policy` is whatever identifies the policy beyond the config (dtype, checkpoint...),
+        JSON-able. Resuming with a different config or policy raises:
         half the games would come from another experiment.
         """
         self.dir = Path(run_dir).resolve()
@@ -74,9 +74,10 @@ class RunStore:
     def _check_identity(self, cfg: RunConfig, policy: dict) -> None:
         policy = json.loads(json.dumps(policy))     # compare as it reads back from disk
         if self._config.exists() and self._meta.exists():
-            if load_config(self._config) != cfg:
-                raise ValueError(f"{self.dir} was started with a different config; "
-                                 "use a new run directory")
+            changed = differences(experiment(load_config(self._config)), experiment(cfg))
+            if changed:
+                raise ValueError(f"{self.dir} was started with a different config "
+                                 f"({', '.join(changed)}); use a new run directory")
             meta = json.loads(self._meta.read_text(encoding="utf-8"))
             if meta["policy"] != policy:
                 raise ValueError(f"{self.dir} was started with a different policy "
@@ -119,6 +120,51 @@ class RunStore:
                     keep = f.tell()
         _truncate(self._steps, keep)
         return done
+
+
+def experiment(cfg: RunConfig) -> dict[str, object]:
+    """The settings that decide how games turn out, flat: {'env.ascension': 0, ...}.
+
+    Leaves out what only affects speed or where files go, so a run can be resumed with a
+    lower concurrency after running out of memory.
+    """
+    sections = cfg.model_dump(mode="json", include={
+        "env": True, "policy": True, "rollout": {"max_steps"},
+        "eval": {"seeds", "step_timeout", "invalid_output"},
+    })
+    return {f"{name}.{key}": value for name, section in sections.items()
+            for key, value in section.items()}
+
+
+def differences(a: dict, b: dict) -> list[str]:
+    """['env.ascension: 0 -> 5', ...]"""
+    return [f"{k}: {a.get(k)} -> {b.get(k)}" for k in {**a, **b} if a.get(k) != b.get(k)]
+
+
+@dataclass(frozen=True)
+class SavedRun:
+    """A run as read back for analysis."""
+
+    name: str
+    games: list[GameRecord]
+    config: RunConfig
+    meta: dict
+
+
+def read_run(run_dir: str | Path) -> SavedRun:
+    """Read a run without touching it, which makes it safe on one that is still going."""
+    run_dir = Path(run_dir).resolve()
+    games = run_dir / "games.jsonl"
+    if not games.exists():
+        raise FileNotFoundError(f"no games in {run_dir}")
+    data = games.read_bytes()
+    lines = data[:data.rfind(b"\n") + 1].splitlines()       # the last one may be half-written
+    return SavedRun(
+        name=run_dir.name,
+        games=[GameRecord(**json.loads(line)) for line in lines],
+        config=load_config(run_dir / "config.yaml"),
+        meta=json.loads((run_dir / "meta.json").read_text(encoding="utf-8")),
+    )
 
 
 def _append(path: Path, records: list) -> None:

@@ -21,18 +21,27 @@ env:
 
 rollout:
   episodes: 1
-  max_steps: 2000
+  max_steps: 2000          # per game; eval uses this one too
   max_battles: null        # null = no cap, play the run out
   out_dir: data/rollouts
   log_observations: true
 
 policy:
-  kind: random             # 'random' until agent/policy.py has an LLM behind it
+  kind: random             # 'random' | 'llm' (llm is not wired into eval yet)
+  seed: 0                  # the policy's own randomness, not the game's
   model: Qwen/Qwen2.5-1.5B-Instruct
   temperature: 1.0
   max_tokens: 1024
   top_p: 0.2
   system_prompt: no_strategy  # 'strategy' | 'no_strategy' (agent/prompts.py)
+
+# python -m eval.evaluate (eval/eval_plan.md)
+eval:
+  seeds: configs/seeds/dev.txt
+  out_dir: results
+  concurrency: 32          # games at once = policy batch size; lower it if memory runs out
+  step_timeout: 30.0       # seconds until the engine counts as hung
+  invalid_output: random_legal
 
 training:
   algorithm: sft

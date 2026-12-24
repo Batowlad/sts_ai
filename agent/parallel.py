@@ -26,12 +26,12 @@ import signal
 import time
 import traceback
 from collections import deque
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from contextlib import suppress
 from dataclasses import dataclass
 
 from agent.interface import Policy
-from agent.runner import ENGINE_ERROR, TIMEOUT, Episode, Game, Turn
+from agent.runner import ENGINE_ERROR, TIMEOUT, Episode, Game, GameRecord, Turn
 from agent.storage import RunStore
 from configs.config import RunConfig
 
@@ -42,10 +42,12 @@ _READY = "ready"
 
 def play_seeds(seeds: Iterable[int], policy: Policy, cfg: RunConfig, store: RunStore, *,
                concurrency: int = 32, step_timeout: float = 30.0,
+               on_game: Callable[[GameRecord], None] | None = None,
                game_type: type[Game] = Game) -> None:
     """Play every seed `store` doesn't have yet, saving each game as it ends.
 
-    Games are saved in the order they end, not in seed order. `game_type` is for tests.
+    Games are saved in the order they end, not in seed order. `on_game` is called with each
+    one once it is saved. `game_type` is for tests.
     """
     if concurrency < 1:
         raise ValueError(f"concurrency must be at least 1, not {concurrency}")
@@ -76,7 +78,10 @@ def play_seeds(seeds: Iterable[int], policy: Policy, cfg: RunConfig, store: RunS
                 except _Died as exc:
                     episode.abort(ENGINE_ERROR, str(exc))
                 if episode.over:
-                    store.append(episode.record(), episode.steps)
+                    record = episode.record()
+                    store.append(record, episode.steps)
+                    if on_game is not None:
+                        on_game(record)
                     del live[worker]
                     if worker.usable:
                         idle.append(worker)

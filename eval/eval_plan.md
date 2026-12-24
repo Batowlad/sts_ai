@@ -38,7 +38,7 @@ It comes in three layers, cheapest first:
 | 3 | Lockstep batching, worker processes | done (2026-12-27) |
 | 4 | Seed files | done (2026-12-22) |
 | 5 | `eval/metrics.py` | done (2026-12-22) |
-| 6 | CLI and config | todo |
+| 6 | CLI and config | done (2026-12-27) |
 
 ## Build order
 
@@ -145,8 +145,7 @@ warning, and `meta.json` lists the versions of every session. One writer per run
 A seed that hangs the engine is recorded as `timeout` by step 3, so resuming skips it.
 
 Checked by killing a 50-game run three times and resuming: same games and steps as an
-uninterrupted run. Tests: `tests/test_storage.py`. Try it with
-`python -m agent.runner --seed 7 8 9 --out results/random-test`.
+uninterrupted run. Tests: `tests/test_storage.py`.
 
 ### Step 3: lockstep batching and worker processes (done)
 
@@ -228,12 +227,20 @@ with another policy seed, floor difference -0.36 [-1.28, 0.46], p = 0.56; random
 the first legal key, -2.68 [-3.54, -2.02], p < 0.001. The checks of record, under "Testing the
 eval itself", still have to run on the dev seeds through the finished harness.
 
-### Step 6: CLI and config
+### Step 6: CLI and config (done)
 
-- An `eval:` section in `RunConfig`: seeds file, concurrency, `max_steps`, step timeout,
-  invalid-output rule, output dir. Pydantic rejects typos.
-- `python -m eval.evaluate --config ... --seeds configs/seeds/dev.txt`
-- `python -m eval.compare results/A results/B`
+- An `eval:` section in `RunConfig`: seeds file, concurrency, step timeout, invalid-output
+  rule, output dir. Pydantic rejects typos. `max_steps` stays in `rollout:`, since eval and
+  rollouts share the runner and two copies would drift apart.
+- `python -m eval.evaluate --name random-dev`, with `--config`, `--seeds`, `--limit N`,
+  `--concurrency` and `--policy-seed` to override. The same command again resumes.
+- `python -m eval.compare results/A results/B`: both summaries, the paired differences, and
+  which settings and versions differ between the two runs.
+
+A resume may change `concurrency` and `out_dir`, which don't affect how games turn out;
+anything else that does is refused. `policy.kind: llm` exits with a message until
+`agent/policy.py` implements `act_batch()`; `make_policy()` in `eval/evaluate.py` is where it
+plugs in. Tests: `tests/test_eval_cli.py`.
 
 ## Records
 

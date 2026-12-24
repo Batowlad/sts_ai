@@ -1,13 +1,13 @@
 """Plays one game with a policy and records it.
 
-Eval and rollout collection both go through here; they differ only in the seeds.
+Eval (`python -m eval.evaluate`) and rollout collection both go through here; they differ
+only in the seeds.
 
     record, steps = run_episode(seed=7, policy=RandomPolicy(), cfg=load_config())
 
 or, from the repo root:
 
-    python -m agent.runner --seed 7                                 # print the record
-    python -m agent.runner --seed 7 8 9 --out results/random-test   # save, or resume
+    python -m agent.runner --seed 7
 
 An episode is two halves: `Game` drives the engine, `Episode` parses and logs. Here they
 run in one process; agent/parallel.py puts every Game in its own, because the engine can
@@ -248,34 +248,18 @@ def main() -> None:
     import json
     from dataclasses import asdict
 
-    from agent.parallel import play_seeds
     from agent.random_policy import RandomPolicy
-    from agent.storage import RunStore
     from configs.config import load_config
 
-    parser = argparse.ArgumentParser(description="Play games with the random policy.")
+    parser = argparse.ArgumentParser(description="Play one random game and print its record.")
     parser.add_argument("--config", default=None, help="YAML config (default: configs/default.yaml)")
-    parser.add_argument("--seed", type=int, nargs="+", help="game seeds (default: env.seed)")
-    parser.add_argument("--policy-seed", type=int, default=0)
-    parser.add_argument("--out", default=None,
-                        help="run directory to save to, or resume; without it, just print")
-    parser.add_argument("--concurrency", type=int, default=32, help="games at once (with --out)")
-    parser.add_argument("--step-timeout", type=float, default=30.0,
-                        help="seconds before a silent engine counts as hung (with --out)")
+    parser.add_argument("--seed", type=int, default=None, help="game seed (default: env.seed)")
     args = parser.parse_args()
 
     cfg = load_config(args.config)
-    seeds = args.seed or [cfg.env.seed]
-    policy = RandomPolicy(args.policy_seed)
-    if args.out is None:
-        for seed in seeds:
-            print(json.dumps(asdict(run_episode(seed, policy, cfg)[0])), flush=True)
-        return
-    store = RunStore(args.out, cfg, policy={"kind": "random", "policy_seed": args.policy_seed})
-    print(f"{len(store.done & set(seeds))} of {len(set(seeds))} seeds already done")
-    play_seeds(seeds, policy, cfg, store, concurrency=args.concurrency,
-               step_timeout=args.step_timeout)
-    print(f"{len(store.done)} games in {store.dir}")
+    seed = cfg.env.seed if args.seed is None else args.seed
+    game, _ = run_episode(seed, RandomPolicy(cfg.policy.seed), cfg)
+    print(json.dumps(asdict(game)))
 
 
 if __name__ == "__main__":

@@ -44,20 +44,32 @@ class EnvConfig(_Section):
 
 class RolloutConfig(_Section):
     episodes: int = Field(default=1, gt=0)
-    max_steps: int = Field(default=2000, gt=0)
+    max_steps: int = Field(default=2000, gt=0)      # per game; eval uses this one too
     max_battles: int | None = Field(default=None, gt=0)
     out_dir: Path = Path("data/rollouts")
     log_observations: bool = True       # write the full snapshot, not just the action
 
 
 class PolicyConfig(_Section):
-    kind: str = "random"                # 'random' | 'llm' | ...
+    kind: Literal["random", "llm"] = "random"
+    seed: int = 0                       # the policy's own randomness, not the game's
     model: str = "Qwen/Qwen2.5-1.5B-Instruct"
     temperature: float = Field(default=1.0, ge=0.0, le=2.0)
     max_tokens: int = Field(default=1024, gt=0)
     top_p: float = Field(default=1.0, gt=0.0, le=1.0)
     # Which prompt in agent/prompts.py. A Literal so a typo fails here, at startup.
     system_prompt: Literal["strategy", "no_strategy"] = "strategy"
+
+
+class EvalConfig(_Section):
+    seeds: Path = Path("configs/seeds/dev.txt")     # one game per seed, see eval/seeds.py
+    out_dir: Path = Path("results")
+    # Games at once, so also the policy's batch size. Only affects speed and memory.
+    concurrency: int = Field(default=32, gt=0)
+    step_timeout: float = Field(default=30.0, gt=0)     # seconds until the engine counts as hung
+    # What happens to an answer that isn't a legal action. One rule so far; it is here so
+    # that every run's config.yaml says which one it was played under.
+    invalid_output: Literal["random_legal"] = "random_legal"
 
 
 class TrainingConfig(_Section):
@@ -72,6 +84,7 @@ class RunConfig(_Section):
     env: EnvConfig = EnvConfig()
     rollout: RolloutConfig = RolloutConfig()
     policy: PolicyConfig = PolicyConfig()
+    eval: EvalConfig = EvalConfig()
     training: TrainingConfig = TrainingConfig()
 
 
