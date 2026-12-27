@@ -27,7 +27,7 @@ rollout:
   log_observations: true
 
 policy:
-  kind: random             # 'random' | 'llm' (llm is not wired into eval yet)
+  kind: random             # 'random' | 'first_legal' | 'llm' (llm is not wired into eval yet)
   seed: 0                  # the policy's own randomness, not the game's
   model: Qwen/Qwen2.5-1.5B-Instruct
   temperature: 1.0

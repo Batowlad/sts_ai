@@ -105,6 +105,10 @@ def get_funcs():
                 if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)):
                     if item.name.startswith("_") or item.name in SPECIAL_FUNCS:
                         continue
+                    # A property (`map`, `done`) is not callable, and `map` would make
+                    # the word 'map' ambiguous with view_map.
+                    if item.decorator_list:
+                        continue
                     # Called with no arguments, so anything needing more than
                     # self would blow up.
                     if len(item.args.posonlyargs) + len(item.args.args) > 1:

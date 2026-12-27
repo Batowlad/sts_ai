@@ -140,6 +140,9 @@ def test_parser_ignores_typed_api():
     assert not {"legal_action_options", "observe"} & set(get_funcs())
     words = get_func_words()
     assert words["legal"] == "legal_actions" and "options" not in words
+    # Every word must lead to something callable, so no properties.
+    assert all(callable(getattr(GameInterface, f)) for f in get_funcs() if f != "encode_state")
+    assert words["map"] == "view_map" and "done" not in words
 
 
 def test_game_data_is_validated():

@@ -233,7 +233,7 @@ eval itself", still have to run on the dev seeds through the finished harness.
   rule, output dir. Pydantic rejects typos. `max_steps` stays in `rollout:`, since eval and
   rollouts share the runner and two copies would drift apart.
 - `python -m eval.evaluate --name random-dev`, with `--config`, `--seeds`, `--limit N`,
-  `--concurrency` and `--policy-seed` to override. The same command again resumes.
+  `--concurrency`, `--policy` and `--policy-seed` to override. The same command again resumes.
 - `python -m eval.compare results/A results/B`: both summaries, the paired differences, and
   which settings and versions differ between the two runs.
 

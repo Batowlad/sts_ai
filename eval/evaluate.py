@@ -24,6 +24,10 @@ def make_policy(cfg):
         from agent.random_policy import RandomPolicy
 
         return RandomPolicy(cfg.policy.seed), {"kind": "random"}
+    if cfg.policy.kind == "first_legal":
+        from agent.random_policy import FirstLegalPolicy
+
+        return FirstLegalPolicy(), {"kind": "first_legal"}
     raise SystemExit(f"policy.kind {cfg.policy.kind!r} can't be evaluated yet: "
                      "agent/policy.py still has to implement act_batch()")
 
@@ -36,6 +40,7 @@ def resolve_config(args):
     raw = load_config(args.config).model_dump()
     for section, key, value in (("eval", "seeds", args.seeds),
                                 ("eval", "concurrency", args.concurrency),
+                                ("policy", "kind", args.policy),
                                 ("policy", "seed", args.policy_seed)):
         if value is not None:
             raw[section][key] = value
@@ -51,6 +56,7 @@ def main(argv=None) -> None:
     parser.add_argument("--seeds", default=None, help="seed file (overrides eval.seeds)")
     parser.add_argument("--limit", type=int, default=None, help="only the first N seeds of the file")
     parser.add_argument("--concurrency", type=int, default=None, help="overrides eval.concurrency")
+    parser.add_argument("--policy", default=None, help="overrides policy.kind")
     parser.add_argument("--policy-seed", type=int, default=None, help="overrides policy.seed")
     args = parser.parse_args(argv)
     if args.limit is not None and args.limit < 1:

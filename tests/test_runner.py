@@ -10,7 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from agent.interface import Completion, Query
-from agent.random_policy import RandomPolicy
+from agent.random_policy import FirstLegalPolicy, RandomPolicy
 from agent.runner import Episode, Game, run_episode
 from configs.config import RunConfig
 
@@ -56,6 +56,13 @@ def test_random_choice_ignores_the_batch():
     together = policy.act_batch(queries)
     assert together == [policy.act_batch([q])[0] for q in queries]
     assert len({c.text for c in together}) > 1
+
+
+def test_first_legal_policy():
+    _, steps = run_episode(SEED, FirstLegalPolicy(), _cfg(max_steps=10))
+    assert all(s.valid for s in steps)
+    [answer] = FirstLegalPolicy().act_batch([Query(1, 0, "", "", frozenset({"b", "a"}))])
+    assert json.loads(answer.text) == {"action": "a"}
 
 
 def test_bad_output_falls_back_and_is_counted():

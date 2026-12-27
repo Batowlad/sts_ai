@@ -1,4 +1,5 @@
-"""Uniformly random legal play: the floor every other policy has to beat."""
+"""Policies without a model: uniformly random legal play, the floor every other policy has
+to beat, and a deliberately bad one for testing the eval itself."""
 from __future__ import annotations
 
 import json
@@ -23,3 +24,11 @@ class RandomPolicy:
         rng = random.Random(f"{self.policy_seed}:{q.seed}:{q.step}")
         # sorted: set order changes between processes (string hashing is salted).
         return rng.choice(sorted(q.legal_keys))
+
+
+class FirstLegalPolicy:
+    """Always the alphabetically first legal key. Crippled on purpose: an eval that can't
+    tell it from random play can't detect anything (eval/eval_plan.md, power check)."""
+
+    def act_batch(self, queries: list[Query]) -> list[Completion]:
+        return [Completion(json.dumps({"action": min(q.legal_keys)})) for q in queries]

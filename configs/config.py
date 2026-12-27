@@ -51,7 +51,7 @@ class RolloutConfig(_Section):
 
 
 class PolicyConfig(_Section):
-    kind: Literal["random", "llm"] = "random"
+    kind: Literal["random", "first_legal", "llm"] = "random"
     seed: int = 0                       # the policy's own randomness, not the game's
     model: str = "Qwen/Qwen2.5-1.5B-Instruct"
     temperature: float = Field(default=1.0, ge=0.0, le=2.0)
