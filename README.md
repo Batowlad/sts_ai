@@ -73,7 +73,7 @@ python -m eval.compare results/random-dev results/random-dev-2
 ```
 Runs land in `results/<name>/`. The same command again resumes an interrupted run. Settings
 are in `configs/default.yaml` (`policy:`, `eval:`); how to read the numbers is in
-`eval/eval_plan.md`. Only the random policy is wired in so far.
+`eval/eval_plan.md`, and the results so far are in `eval/results.md`. Only the random policy is wired in so far.
 
 ## Building the engine
 

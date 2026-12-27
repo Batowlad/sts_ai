@@ -225,7 +225,7 @@ itself comes out significant about 5% of the time.
 First look on real games (50 pairs, seeds 100-149, not the dev set): random vs random
 with another policy seed, floor difference -0.36 [-1.28, 0.46], p = 0.56; random vs always
 the first legal key, -2.68 [-3.54, -2.02], p < 0.001. The checks of record, under "Testing the
-eval itself", still have to run on the dev seeds through the finished harness.
+eval itself", ran later on the dev seeds: `eval/results.md`.
 
 ### Step 6: CLI and config (done)
 
@@ -287,7 +287,7 @@ plays, dropping them biases the comparison; report the counts next to every resu
   real game state, so it likely uses information a player doesn't have. Check before
   calling it a baseline.
 
-## Testing the eval itself
+## Testing the eval itself (all four passed 2026-12-27, see `eval/results.md`)
 
 Before trusting any number from it:
 
@@ -304,10 +304,10 @@ Before trusting any number from it:
 ## Milestones
 
 1. Step 0 (done).
-2. Random policy, one game.
-3. Random policy, 50 dev seeds, with the summary table: the random baseline.
-4. A/A test passes.
-5. Batching and workers.
+2. Random policy, one game (done).
+3. Random policy, 50 dev seeds, with the summary table: the random baseline (done).
+4. A/A test passes (done).
+5. Batching and workers (done).
 6. LLM on 5 seeds, then 50.
 
 ## Metrics for the research question
