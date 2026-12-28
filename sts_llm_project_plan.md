@@ -58,7 +58,7 @@ sts-llm-agent/
 │   ├── state_encoder.py       # game state → text
 │   └── action_parser.py       # model text → legal game action
 ├── agent/
-│   ├── policy.py              # the LLM-as-policy wrapper
+│   ├── llm_policy.py          # the LLM-as-policy wrapper
 │   └── prompts.py             # prompt templates / system prompts
 ├── data/
 │   ├── collect_rollouts.py    # generate gameplay data

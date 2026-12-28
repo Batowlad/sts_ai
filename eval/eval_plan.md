@@ -95,7 +95,7 @@ class Policy(Protocol):
 - Seed each random choice from `(policy_seed, game seed, step)`, e.g.
   `random.Random(f"{policy_seed}:{q.seed}:{q.step}")`. Then a result never depends on
   which games happened to share a batch, which the determinism check below relies on.
-- The current `agent/policy.Policy.act` becomes `act_batch`: one
+- The current `agent/llm_policy.Policy.act` becomes `act_batch`: one
   `llm.generate([...])` call over every query.
 
 `run_episode(seed, policy, cfg) -> (GameRecord, list[StepRecord])`. The loop:
@@ -239,7 +239,7 @@ eval itself", ran later on the dev seeds: `eval/results.md`.
 
 A resume may change `concurrency` and `out_dir`, which don't affect how games turn out;
 anything else that does is refused. `policy.kind: llm` exits with a message until
-`agent/policy.py` implements `act_batch()`; `make_policy()` in `eval/evaluate.py` is where it
+`agent/llm_policy.py` implements `act_batch()`; `make_policy()` in `eval/evaluate.py` is where it
 plugs in. Tests: `tests/test_eval_cli.py`.
 
 ## Records

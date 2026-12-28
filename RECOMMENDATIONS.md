@@ -46,7 +46,7 @@ went.
 * Add a `schema_version` int to the record now, while the format still has exactly
   one writer.
 
-The other future spot is `agent/policy.py`: if the policy ever moves from free text
+The other future spot is `agent/llm_policy.py`: if the policy ever moves from free text
 to structured output instead of going through `parse_action`, validating what the
 model emits is a boundary by definition.
 

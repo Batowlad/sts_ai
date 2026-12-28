@@ -29,7 +29,7 @@ def make_policy(cfg):
 
         return FirstLegalPolicy(), {"kind": "first_legal"}
     raise SystemExit(f"policy.kind {cfg.policy.kind!r} can't be evaluated yet: "
-                     "agent/policy.py still has to implement act_batch()")
+                     "agent/llm_policy.py still has to implement act_batch()")
 
 
 def resolve_config(args):
