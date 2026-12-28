@@ -232,7 +232,9 @@ def _git(repo: Path, *args: str) -> str | None:
     if not (repo / ".git").exists():
         return None
     # safe.directory: in Docker the mounted checkout belongs to another user.
-    return _output(_GIT, "-c", "safe.directory=*", "-C", str(repo), *args)
+    # autocrlf: or Windows line endings make the same checkout look dirty from Docker.
+    return _output(_GIT, "-c", "safe.directory=*", "-c", "core.autocrlf=input",
+                   "-C", str(repo), *args)
 
 
 def _output(*cmd: str) -> str | None:
