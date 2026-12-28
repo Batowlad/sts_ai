@@ -31,6 +31,7 @@ class Completion:
     text: str
     prompt_tokens: int = 0
     completion_tokens: int = 0
+    finish_reason: str | None = None    # vLLM's; 'length' means cut off at max_tokens
 
 
 class Policy(Protocol):

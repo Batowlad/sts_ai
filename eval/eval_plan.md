@@ -238,9 +238,8 @@ eval itself", ran later on the dev seeds: `eval/results.md`.
   which settings and versions differ between the two runs.
 
 A resume may change `concurrency` and `out_dir`, which don't affect how games turn out;
-anything else that does is refused. `policy.kind: llm` exits with a message until
-`agent/llm_policy.py` implements `act_batch()`; `make_policy()` in `eval/evaluate.py` is where it
-plugs in. Tests: `tests/test_eval_cli.py`.
+anything else that does is refused. `policy.kind: llm` plays `agent/llm_policy.py`, which
+`make_policy()` in `eval/evaluate.py` loads; it needs vLLM, so run it in Docker. Tests: `tests/test_eval_cli.py`.
 
 ## Records
 

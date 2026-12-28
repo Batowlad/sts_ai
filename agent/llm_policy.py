@@ -8,31 +8,29 @@ _REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
-from env.game_interface import GameInterface
-from env.state_encoder import encode_state
-import torch
+
 import json
+import random
 
 from vllm import LLM, SamplingParams
-from vllm.inputs import TokensPrompt
 
 from agent.prompts import SYSTEM_PROMPT, SYSTEM_PROMPT_NO_STRATEGY
+from agent.interface import Completion, Query
 
 _DUMP_PATH = _REPO_ROOT / "data" / "state_dump.jsonl"
 
-class Policy:
+class LLMPolicy:
     def __init__(self, cfg):
         self.cfg = cfg
         self.system_prompt = (SYSTEM_PROMPT if self.cfg.policy.system_prompt == "strategy"
                               else SYSTEM_PROMPT_NO_STRATEGY)
         self.model = LLM(model=self.cfg.policy.model,
-                    dtype=torch.bfloat16,
+                    dtype="bfloat16",
                     trust_remote_code=True,
 #                   quantization="bitsandbytes" - for now commented out, not sure if it will be necessary tbh
                     gpu_memory_utilization=0.7
                     )
         self.tokenizer = self.model.get_tokenizer()
-        self.sampling_params = SamplingParams(temperature=self.cfg.policy.temperature, top_p=self.cfg.policy.top_p, max_tokens=self.cfg.policy.max_tokens, logprobs=0)
 
 
     def tokenize_state(self, state: str) -> list[int]:
@@ -45,18 +43,38 @@ class Policy:
         )["input_ids"]
 
 
+    def _sampling_params(self, q: Query) -> SamplingParams:
+        rng = random.Random(f"{self.cfg.policy.seed}:{q.seed}:{q.step}")
+        return SamplingParams(
+            temperature=self.cfg.policy.temperature,
+            top_p=self.cfg.policy.top_p,
+            max_tokens=self.cfg.policy.max_tokens,
+            seed=rng.getrandbits(32),
+        )
+
+
     def dump_state(self, state: str, **meta) -> list[int]:
         _DUMP_PATH.parent.mkdir(parents=True, exist_ok=True)
         with open(_DUMP_PATH, "a", encoding="utf-8") as f:
             f.write(json.dumps({"state": state, "tokens": len(self.tokenize_state(state)), **meta}, ensure_ascii=False) + "\n")
 
-    def act(self, state_text: str, legal_actions):
-        model_inputs = self.tokenize_state(state_text + "\n" + legal_actions)
+    def act_batch(self, queries: list[Query]) -> list[Completion]:
+        tokenized = [self.tokenize_state(q.prompt) for q in queries]
+        sampling_params = [self._sampling_params(q) for q in queries]
+        results = self.model.generate(tokenized, sampling_params, use_tqdm=False)
 
-        return self.model.generate(TokensPrompt(prompt_token_ids=model_inputs), self.sampling_params)[0].outputs[0]
+        return [
+            Completion(
+                text=r.outputs[0].text,
+                prompt_tokens=len(r.prompt_token_ids),
+                completion_tokens=len(r.outputs[0].token_ids),
+                finish_reason=r.outputs[0].finish_reason,
+            )
+            for r in results]
 
 if __name__ == "__main__":
     import argparse
+    from agent.runner import Game
     from configs.config import load_config
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", default=None,
@@ -64,6 +82,6 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     cfg = load_config(args.config)
-    policy = Policy(cfg)
-    gi = GameInterface(cfg.env.character, cfg.env.seed, cfg.env.ascension)
-    print(policy.act(encode_state(gi), gi.legal_actions()))
+    policy = LLMPolicy(cfg)
+    query = Game(cfg.env.seed, cfg).turn().query
+    print(policy.act_batch([query])[0])

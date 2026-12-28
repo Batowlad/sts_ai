@@ -44,6 +44,7 @@ class StepRecord:
     parse_error: str | None         # why the output was rejected
     prompt_tokens: int
     completion_tokens: int
+    finish_reason: str | None = None    # 'length': cut off at max_tokens, not bad formatting
 
 
 @dataclass(frozen=True, slots=True)
@@ -194,6 +195,7 @@ class Episode:
             parse_error=parse_error,
             prompt_tokens=completion.prompt_tokens,
             completion_tokens=completion.completion_tokens,
+            finish_reason=completion.finish_reason,
         ))
         return key
 

@@ -71,10 +71,7 @@ def test_evaluate_resume_compare(tmp):
 
 def test_mistakes_get_a_message_not_a_traceback(tmp):
     config = _setup(tmp)
-    llm = tmp / "llm.yaml"
-    llm.write_text("policy:\n  kind: llm\n")
     cases = [
-        (("eval.evaluate", "--config", llm, "--name", "x"), 1, "act_batch"),
         (("eval.evaluate", "--config", config, "--name", "x", "--seeds", "nope.txt"), 1, "nope.txt"),
         (("eval.evaluate", "--config", config, "--name", "../x"), 2, "not a path"),
         (("eval.evaluate", "--config", config, "--name", "x", "--limit", "0"), 2, "at least 1"),

@@ -12,6 +12,7 @@ prints the report if it is complete. Compare two runs with `python -m eval.compa
 from __future__ import annotations
 
 import argparse
+import hashlib
 import sys
 from pathlib import Path
 
@@ -28,8 +29,14 @@ def make_policy(cfg):
         from agent.random_policy import FirstLegalPolicy
 
         return FirstLegalPolicy(), {"kind": "first_legal"}
-    raise SystemExit(f"policy.kind {cfg.policy.kind!r} can't be evaluated yet: "
-                     "agent/llm_policy.py still has to implement act_batch()")
+    if cfg.policy.kind == "llm":
+        from agent.llm_policy import LLMPolicy
+
+        policy = LLMPolicy(cfg)
+        # The config only names the prompt. The hash stops a resume after its text changed.
+        prompt_sha = hashlib.sha256(policy.system_prompt.encode()).hexdigest()[:12]
+        return policy, {"kind": "llm", "dtype": "bfloat16", "prompt_sha": prompt_sha}
+    raise SystemExit(f"unknown policy.kind {cfg.policy.kind!r}")
 
 
 def resolve_config(args):
