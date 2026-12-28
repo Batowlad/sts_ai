@@ -20,7 +20,7 @@ def format_summaries(runs: Sequence[tuple[str, Summary]]) -> str:
     for name, s in runs:
         if s.fallback_rate > _HIGH_FALLBACK:
             lines.append(f"warning: {name} fell back to a random move on "
-                         f"{s.fallback_rate:.0%} of steps, so this is partly the random agent's score")
+                         f"{s.fallback_rate:.0%} of choices, so this is partly the random agent's score")
         unfinished = s.games - s.statuses.get("finished", 0)
         if unfinished:
             lines.append(f"warning: {unfinished} of {s.games} games in {name} did not finish; "
@@ -62,9 +62,10 @@ _ROWS = (
     ("act 1 clear rate", lambda s: _estimate(s.act1_clear_rate, ".1%")),
     ("floor, mean", lambda s: _estimate(s.floor_mean, ".2f")),
     ("floor, median", lambda s: f"{s.floor_median:g}"),
-    ("invalid answers", lambda s: f"{s.invalid_rate:.1%} of steps"),
-    ("fallback moves", lambda s: f"{s.fallback_rate:.1%} of steps"),
-    ("prompt tokens", lambda s: f"{s.prompt_tokens_per_step:.0f} per step"),
-    ("output tokens", lambda s: f"{s.completion_tokens_per_step:.0f} per step"),
+    ("forced moves", lambda s: f"{s.forced_rate:.1%} of steps"),
+    ("invalid answers", lambda s: f"{s.invalid_rate:.1%} of choices"),
+    ("fallback moves", lambda s: f"{s.fallback_rate:.1%} of choices"),
+    ("prompt tokens", lambda s: f"{s.prompt_tokens_per_choice:.0f} per choice"),
+    ("output tokens", lambda s: f"{s.completion_tokens_per_choice:.0f} per choice"),
     ("tokens", lambda s: f"{s.tokens_per_game:.0f} per game"),
 )

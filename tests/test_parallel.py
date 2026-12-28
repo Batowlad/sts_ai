@@ -90,7 +90,7 @@ def test_same_games_as_one_at_a_time(tmp):
     store = _play(tmp, policy)
     assert _by_seed(store) == _expected()
     assert max(policy.batches) == 4                     # really batched, never over the limit
-    assert sum(policy.batches) == len(store.steps())
+    assert sum(policy.batches) == sum(not s.forced for s in store.steps())
     # Refilled as games end: only the last games may leave the batch under-full for long.
     assert sum(policy.batches) / len(policy.batches) > 2.5, policy.batches
 

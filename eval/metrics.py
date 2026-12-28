@@ -45,10 +45,12 @@ class Summary:
     act1_clear_rate: Estimate
     floor_median: float
     floor_mean: Estimate
-    invalid_rate: float             # per step, over all games
-    fallback_rate: float            # per step; a high one means you measured the random agent
-    prompt_tokens_per_step: float
-    completion_tokens_per_step: float
+    forced_rate: float              # steps with one legal move, played without the policy
+    # Per choice, i.e. per step the policy was asked about:
+    invalid_rate: float
+    fallback_rate: float            # a high one means you measured the random agent
+    prompt_tokens_per_choice: float
+    completion_tokens_per_choice: float
     tokens_per_game: float          # prompt + completion
 
 
@@ -79,14 +81,16 @@ def summarize(games: Sequence[GameRecord]) -> Summary:
     _by_seed(games)                 # rejects repeated seeds
     n = len(games)
     steps = sum(g.steps for g in games)
+    forced = sum(g.forced for g in games)
+    choices = steps - forced
     wins = sum(map(_won, games))
     clears = sum(map(_cleared_act1, games))
     floors = [g.floor for g in games]
     prompt = sum(g.prompt_tokens for g in games)
     completion = sum(g.completion_tokens for g in games)
 
-    def per_step(total: int) -> float:
-        return total / steps if steps else 0.0
+    def per_choice(total: int) -> float:
+        return total / choices if choices else 0.0
 
     return Summary(
         games=n,
@@ -97,10 +101,11 @@ def summarize(games: Sequence[GameRecord]) -> Summary:
         act1_clear_rate=_rate(clears, n),
         floor_median=float(np.median(floors)),
         floor_mean=_mean(floors),
-        invalid_rate=per_step(sum(g.invalid for g in games)),
-        fallback_rate=per_step(sum(g.fallbacks for g in games)),
-        prompt_tokens_per_step=per_step(prompt),
-        completion_tokens_per_step=per_step(completion),
+        forced_rate=forced / steps if steps else 0.0,
+        invalid_rate=per_choice(sum(g.invalid for g in games)),
+        fallback_rate=per_choice(sum(g.fallbacks for g in games)),
+        prompt_tokens_per_choice=per_choice(prompt),
+        completion_tokens_per_choice=per_choice(completion),
         tokens_per_game=(prompt + completion) / n,
     )
 

@@ -17,12 +17,12 @@ from eval.seeds import DEV_SEEDS, EVAL_SEED_MIN, TEST_SEEDS, draw_seeds, load_se
 
 
 def _game(seed, floor=5, act=1, won=False, status="finished", steps=10, invalid=0, fallbacks=0,
-          prompt_tokens=0, completion_tokens=0):
+          prompt_tokens=0, completion_tokens=0, forced=0):
     # A stand-in for GameRecord, whose module loads the engine.
     return SimpleNamespace(seed=seed, floor=floor, act=act, status=status, steps=steps,
                            outcome="PLAYER_VICTORY" if won else "PLAYER_LOSS", invalid=invalid,
                            fallbacks=fallbacks, prompt_tokens=prompt_tokens,
-                           completion_tokens=completion_tokens)
+                           completion_tokens=completion_tokens, forced=forced)
 
 
 def _floors(floors):
@@ -62,7 +62,7 @@ def test_seed_file_mistakes_are_caught():
 def test_summary_counts():
     s = summarize([
         _game(1, floor=2, steps=10, invalid=3, fallbacks=2, prompt_tokens=1000, completion_tokens=100),
-        _game(2, floor=20, act=2, steps=30, invalid=1, prompt_tokens=3000, completion_tokens=300),
+        _game(2, floor=20, act=2, steps=55, forced=25, invalid=1, prompt_tokens=3000, completion_tokens=300),
         _game(3, floor=50, act=3, won=True, steps=60, prompt_tokens=6000, completion_tokens=600),
         _game(4, floor=4, status="timeout", steps=0),
     ])
@@ -71,8 +71,9 @@ def test_summary_counts():
     assert (s.act1_clears, s.act1_clear_rate.value) == (2, 0.5)
     assert (s.floor_median, s.floor_mean.value) == (12, 19)
     assert (s.invalid_rate, s.fallback_rate) == (0.04, 0.02)
-    assert (s.prompt_tokens_per_step, s.completion_tokens_per_step) == (100, 10)
+    assert (s.prompt_tokens_per_choice, s.completion_tokens_per_choice) == (100, 10)
     assert s.tokens_per_game == 2750
+    assert s.forced_rate == 0.2             # and the rates above leave those steps out
 
 
 def test_wilson_interval():

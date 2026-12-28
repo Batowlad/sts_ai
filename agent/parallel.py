@@ -8,6 +8,7 @@
 
 Batching, because an LLM answers 32 prompts in little more time than one. All games move
 in lockstep: collect every pending query, call the policy once, send every key out.
+Forced moves (one legal key) are played while collecting and never reach the policy.
 
 Processes, because the engine can hang inside a C++ call, which Python can't interrupt
 from within. A process can be killed from outside. Everything needed to record the game
@@ -73,6 +74,10 @@ def play_seeds(seeds: Iterable[int], policy: Policy, cfg: RunConfig, store: RunS
             for worker, episode in list(live.items()):
                 try:
                     episode.update(worker.receive(deadline))
+                    # Here rather than in 3, so the game doesn't sit out a policy call.
+                    while episode.forced:
+                        worker.send(episode.play_forced())
+                        episode.update(worker.receive(time.monotonic() + step_timeout))
                 except _Hung:
                     episode.abort(TIMEOUT, f"no answer from the engine in {step_timeout:g} s")
                 except _Died as exc:

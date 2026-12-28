@@ -38,7 +38,7 @@ def test_random_game_finishes():
     assert game.steps == len(steps) and [s.step for s in steps] == list(range(len(steps)))
     assert game.invalid == game.fallbacks == 0
     for s in steps:
-        assert s.valid and json.loads(s.output)["action"] == s.key
+        assert s.valid and (s.forced or json.loads(s.output)["action"] == s.key)
         assert f'"{s.key}"' in s.prompt         # only plays what the prompt offered
     json.dumps([asdict(game), *map(asdict, steps)])
 
@@ -73,6 +73,24 @@ def test_bad_output_falls_back_and_is_counted():
         for s in steps:
             assert not s.valid and s.fallback and s.parse_error and s.output == text
             assert f'"{s.key}"' in s.prompt
+
+
+def test_forced_moves_skip_the_policy():
+    class Watching(RandomPolicy):
+        asked = 0
+
+        def act_batch(self, queries):
+            assert all(len(q.legal_keys) > 1 for q in queries)
+            self.asked += len(queries)
+            return super().act_batch(queries)
+
+    policy = Watching()
+    game, steps = run_episode(SEED, policy, _cfg())
+    forced = [s for s in steps if s.forced]
+    assert 0 < game.forced == len(forced) and policy.asked == game.steps - game.forced
+    for s in forced:
+        assert f'"{s.key}"' in s.prompt and s.output == "" and s.prompt_tokens == 0
+        assert s.valid and not s.fallback
 
 
 def test_max_steps_truncates():

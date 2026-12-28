@@ -45,6 +45,7 @@ class StepRecord:
     prompt_tokens: int
     completion_tokens: int
     finish_reason: str | None = None    # 'length': cut off at max_tokens, not bad formatting
+    forced: bool = False            # the only legal move, played without asking the policy
 
 
 @dataclass(frozen=True, slots=True)
@@ -64,6 +65,7 @@ class GameRecord:
     wall_time: float                # seconds, including waiting for the rest of the batch;
                                     # the one field that differs between identical runs
     error: str | None = None        # set for 'engine_error' and 'timeout'
+    forced: int = 0                 # steps with one legal move, which the policy never saw
 
 
 @dataclass(frozen=True, slots=True)
@@ -167,6 +169,11 @@ class Episode:
     def over(self) -> bool:
         return self._turn.status is not None
 
+    @property
+    def forced(self) -> bool:
+        """Only one move is legal, so there is nothing to ask the policy."""
+        return self.query is not None and len(self.query.legal_keys) == 1
+
     def update(self, turn: Turn) -> None:
         self._turn = turn
 
@@ -199,6 +206,29 @@ class Episode:
         ))
         return key
 
+    def play_forced(self) -> str:
+        """Log the only legal move and return it. Logged like any other step, so the record
+        still replays the whole game."""
+        query = self.query
+        if not self.forced:
+            raise RuntimeError("this turn has a choice to make")
+        [key] = query.legal_keys
+        self.steps.append(StepRecord(
+            seed=self.seed,
+            step=query.step,
+            screen=self._turn.screen,
+            prompt=query.prompt,
+            output="",
+            key=key,
+            valid=True,
+            fallback=False,
+            parse_error=None,
+            prompt_tokens=0,
+            completion_tokens=0,
+            forced=True,
+        ))
+        return key
+
     def abort(self, status: str, error: str) -> None:
         """End the game where it last stood, because the engine will not say more."""
         self._turn = replace(self._turn, query=None, status=status, error=error)
@@ -222,6 +252,7 @@ class Episode:
             completion_tokens=sum(s.completion_tokens for s in self.steps),
             wall_time=time.perf_counter() - self._started,
             error=turn.error,
+            forced=sum(s.forced for s in self.steps),
         )
 
 
@@ -240,6 +271,9 @@ def run_episode(seed: int, policy: Policy, cfg: RunConfig) -> tuple[GameRecord, 
     game, episode = Game(seed, cfg), Episode(seed)
     episode.update(game.turn())
     while not episode.over:
+        if episode.forced:
+            episode.update(game.play(episode.play_forced()))
+            continue
         [completion] = policy.act_batch([episode.query])
         episode.update(game.play(episode.answer(completion)))
     return episode.record(), episode.steps

@@ -97,12 +97,12 @@ def test_report_warnings():
 
     def games(n, **changes):
         base = dict(floor=5, act=1, status="finished", outcome="PLAYER_LOSS", steps=10, invalid=0,
-                    fallbacks=0, prompt_tokens=0, completion_tokens=0)
+                    fallbacks=0, prompt_tokens=0, completion_tokens=0, forced=0)
         return [SimpleNamespace(seed=i, **{**base, **changes}) for i in range(n)]
 
     good, bad = games(3), games(2, fallbacks=2, status="timeout")
     text = format_summaries([("good", summarize(good)), ("bad", summarize(bad))])
-    assert "warning: bad fell back to a random move on 20% of steps" in text
+    assert "warning: bad fell back to a random move on 20% of choices" in text
     assert "warning: 2 of 2 games in bad did not finish" in text and "warning: good" not in text
     assert "1 seeds only good has" in format_comparison("good", "bad", compare(good, bad))
     assert "no interval" in format_summaries([("one", summarize(games(1)))])

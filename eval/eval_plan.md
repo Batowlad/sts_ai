@@ -171,6 +171,9 @@ while live or queue:
 - **Invalid-output rule.** Start with "fall back to a random legal key and count it";
   put "retry up to N times" behind a config switch for later. Whichever is used is part
   of the eval spec and goes in the config.
+- **Forced moves.** With one legal key there is nothing to decide, so it is played without
+  asking the policy and logged with `forced: true` and an empty output. Leave those steps out
+  of SFT/GRPO data. Rates and tokens are per choice, i.e. over the other steps.
 - vLLM prefix caching (on by default in recent versions; check) stores the system
   prompt once for every game, since it is the same prefix on every query.
 
@@ -209,7 +212,7 @@ Pure functions over the `games.jsonl` rows, no engine and no model.
   - floor reached: median, and mean with a bootstrap interval (`scipy.stats.bootstrap`)
   - Act 1 boss kill rate
   - invalid and fallback rates
-  - tokens per step and per run
+  - tokens per choice and per run
 - `compare(a, b)`, joined on seed:
   - per-seed floor difference: bootstrap interval on the mean difference, plus
     `scipy.stats.wilcoxon`
@@ -246,11 +249,11 @@ anything else that does is refused. `policy.kind: llm` plays `agent/llm_policy.p
 Start small; add a field when a question needs it.
 
 **`GameRecord`**: seed, status, outcome, floor, act, final HP / max HP, steps, invalid
-count, fallback count, prompt tokens, completion tokens, wall time. Later: the fight
+count, fallback count, forced count, prompt tokens, completion tokens, wall time. Later: the fight
 you died in, HP entering each boss.
 
 **`StepRecord`**: seed, step, screen, prompt text, raw output, chosen key, valid?,
-fallback?, token counts.
+fallback?, forced?, finish reason, token counts.
 
 **`status`** is one of:
 

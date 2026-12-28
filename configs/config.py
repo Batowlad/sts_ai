@@ -55,7 +55,7 @@ class PolicyConfig(_Section):
     seed: int = 0                       # the policy's own randomness, not the game's
     model: str = "Qwen/Qwen2.5-1.5B-Instruct"
     temperature: float = Field(default=1.0, ge=0.0, le=2.0)
-    max_tokens: int = Field(default=1024, gt=0)
+    max_tokens: int = Field(default=512, gt=0)
     top_p: float = Field(default=1.0, gt=0.0, le=1.0)
     # Which prompt in agent/prompts.py. A Literal so a typo fails here, at startup.
     system_prompt: Literal["strategy", "no_strategy"] = "strategy"
