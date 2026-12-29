@@ -153,6 +153,9 @@ although the offline screen had suggested fewer: a screen on saved states doesn'
 derived from and its shorter version, and neither tips nor shorter reasoning helped. Three variants
 were tried against `llm-dev` in games; the `direct` result holds after correcting for that.
 
+**Correction, same day:** "answering directly beats reasoning first" holds for the scores, but the
+control below shows that most of the lead is the cost of unusable answers, not better play.
+
 ## 2026-12-29: control, `direct` with random moves (`llm-dev-direct-drop`)
 
 **Written before the run.**
@@ -178,6 +181,34 @@ an effect of that size may not reach significance.
 **Known mismatch.** The drops are uniform; the real failures aren't quite. In `llm-dev` battles fail
 at 7.7%, but map choices at 15.5% (25 of 161), and a failure is more likely right after another
 (12.8%). Real failures may also fall on harder decisions, which this can't imitate.
+
+**Result** (commit `6226b8e`, 50 games, all finished, 6 minutes of play)
+
+| | `llm-dev` | `llm-dev-direct-drop` | `llm-dev-direct` |
+|---|---|---|---|
+| Floor, mean | 8.60 [7.56, 9.80] | 9.82 [8.64, 11.04] | 12.30 [10.70, 13.94] |
+| Floor, median | 7 | 8 | 13 |
+| Random fallbacks, of choices | 7.7% (419 of 5415) | 7.5% (488 of 6513) | 0.1% (7 of 8138) |
+| Reached floor 16 | 8 | 12 | 19 |
+| Act 1 clears | 0 | 1 | 8 |
+| Died to an act 1 elite | 27 | 24 | 17 |
+
+| Difference | Floors | Better / tied / worse |
+|---|---|---|
+| Cost of the random moves: drop minus `direct` | **-2.48 [-3.64, -1.58], p < 0.001** | 4 / 19 / 27 |
+| Gap left at an equal fallback rate: drop minus `llm-dev` | +1.22 [-0.28, +2.68], p = 0.11 | 20 / 17 / 13 |
+
+- **Replacing 7.5% of the answers with random moves costs `direct` about 2.5 floors** and 7 of its 8
+  act 1 clears (p = 0.016). That is about two thirds of its lead over `llm-dev` (2.48 of 3.70).
+- **Whether reasoning also leads to worse moves is open.** The remaining +1.22 points that way but
+  isn't significant, and the interval allows anything from no gap to about 2.7 floors. That is not
+  evidence of no difference.
+- The prediction (a loss of 1 to 2 floors) had the right direction but was too small.
+- Safe claim: untrained, the answer-only prompt scores higher, largely because its answers are
+  nearly always usable. Not safe: "reasoning makes the model play worse".
+- This suggests that fixing the format alone, for example with SFT, could be worth a few floors to
+  the reasoning prompt. Untested: its real failures may cost more or less than uniform drops.
+- One drop pattern (policy seed 0) was tried.
 
 ## Limits to state in the paper
 
