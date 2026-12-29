@@ -33,7 +33,7 @@ policy:
   temperature: 1.0
   max_tokens: 512          # longer replies are nearly always loops, and every game waits for them
   top_p: 0.2
-  system_prompt: no_strategy  # 'strategy' | 'no_strategy' (agent/prompts.py)
+  system_prompt: no_strategy  # see agent/prompts.py for the choices
 
 # python -m eval.evaluate (eval/eval_plan.md)
 eval:

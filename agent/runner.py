@@ -98,6 +98,7 @@ class Game:
         # Everything in the env section that isn't about which game to play is a
         # render() switch. Passed by name so a new switch can't be silently ignored.
         self._render_opts = cfg.env.model_dump(exclude={"character", "seed", "ascension"})
+        self._reasoning = cfg.policy.asks_for_reasoning
         self.gi = GameInterface(cfg.env.character, seed, cfg.env.ascension)
 
     def turn(self) -> Turn:
@@ -114,7 +115,7 @@ class Game:
                 seed=self.seed,
                 step=self.played,
                 state_text=render(obs, **self._render_opts),
-                legal_text=render_action_options(options, obs.screen),
+                legal_text=render_action_options(options, obs.screen, self._reasoning),
                 legal_keys=frozenset(o.key for o in options),
             ))
         except Exception as exc:

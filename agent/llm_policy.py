@@ -14,7 +14,7 @@ import random
 
 from vllm import LLM, SamplingParams
 
-from agent.prompts import SYSTEM_PROMPT, SYSTEM_PROMPT_NO_STRATEGY
+from agent.prompts import SYSTEM_PROMPTS
 from agent.interface import Completion, Query
 
 _DUMP_PATH = _REPO_ROOT / "data" / "state_dump.jsonl"
@@ -22,8 +22,7 @@ _DUMP_PATH = _REPO_ROOT / "data" / "state_dump.jsonl"
 class LLMPolicy:
     def __init__(self, cfg):
         self.cfg = cfg
-        self.system_prompt = (SYSTEM_PROMPT if self.cfg.policy.system_prompt == "strategy"
-                              else SYSTEM_PROMPT_NO_STRATEGY)
+        self.system_prompt = SYSTEM_PROMPTS[self.cfg.policy.system_prompt]
         self.model = LLM(model=self.cfg.policy.model,
                     dtype="bfloat16",
                     trust_remote_code=True,

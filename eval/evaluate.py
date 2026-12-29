@@ -48,7 +48,8 @@ def resolve_config(args):
     for section, key, value in (("eval", "seeds", args.seeds),
                                 ("eval", "concurrency", args.concurrency),
                                 ("policy", "kind", args.policy),
-                                ("policy", "seed", args.policy_seed)):
+                                ("policy", "seed", args.policy_seed),
+                                ("policy", "system_prompt", args.prompt)):
         if value is not None:
             raw[section][key] = value
     return RunConfig.model_validate(raw)
@@ -64,6 +65,8 @@ def main(argv=None) -> None:
     parser.add_argument("--limit", type=int, default=None, help="only the first N seeds of the file")
     parser.add_argument("--concurrency", type=int, default=None, help="overrides eval.concurrency")
     parser.add_argument("--policy", default=None, help="overrides policy.kind")
+    parser.add_argument("--prompt", default=None, help="overrides policy.system_prompt "
+                        "(agent/prompts.py)")
     parser.add_argument("--policy-seed", type=int, default=None, help="overrides policy.seed")
     args = parser.parse_args(argv)
     if args.limit is not None and args.limit < 1:

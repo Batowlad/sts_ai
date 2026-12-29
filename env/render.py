@@ -226,7 +226,8 @@ def render(
     return "\n".join(out)
 
 
-def render_action_options(options: tuple[ActionOption, ...], screen: str = "") -> str:
+def render_action_options(options: tuple[ActionOption, ...], screen: str = "",
+                          reasoning: bool = True) -> str:
     """The legal-action list as one prompt-ready block, keyed by `ActionOption.key`.
 
     Keys rather than indices, because an index is only valid for the step that
@@ -243,7 +244,8 @@ def render_action_options(options: tuple[ActionOption, ...], screen: str = "") -
     listing = {o.key: o.label for o in options}      # first label of each key wins
     note = " (You can only select one card/relic)" if screen in ("REWARDS", "BOSS_RELIC_REWARDS") else ""
     lines = [f'- "{key}" - {label}' for key, label in listing.items()]
+    ask = "Reply with your reasoning, then the action as JSON" if reasoning else "Reply with only the action as JSON"
     return (
         f"Legal actions{note}:\n" + "\n".join(lines)
-        + '\nReply with your reasoning, then the action as JSON: {"action": "<key>"}'
+        + f'\n{ask}: {{"action": "<key>"}}'
     )

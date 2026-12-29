@@ -85,6 +85,32 @@ gave no usable action: 273 were cut off at max_tokens, 137 named an illegal key 
 `play_card:STRIKE_RED` without a target) and 9 had no JSON. Replies that ended by themselves had a
 median of 97 tokens, 95% were under about 205 and the longest had 499. Average prompt: 1690 tokens.
 
+**How it plays.** It often misreads the state. In 1052 of its battle moves no enemy was attacking,
+and in 250 of those it played Defend with a Strike available; its reasoning treats intents like
+`CULTIST_INCANTATION` as damage. 41 of the 47 Strikes without a target had only one possible target.
+
+## 2026-12-29: prompt variants, screened offline
+
+Not game results. 400 decisions saved from `llm-dev` were replayed through each prompt with the
+same sampling settings: 280 random ones, plus 120 where no enemy attacks and both Strike and Defend
+are playable. The states come from games played with `no_strategy`. One sample per decision.
+
+| Prompt | Sha256 | Unusable, of 280 | cut off / illegal / no JSON | Tokens per reply | Defend, of 120 |
+|---|---|---|---|---|---|
+| `no_strategy` | `d90375c5f1d7` | 31 | 22 / 9 / 0 | 143 | 54 |
+| `strategy` | `b69a6188d57a` | 23 | 12 / 11 / 0 | 126 | 56 |
+| `no_strategy_v2` | `e237424c6344` | 22 | 12 / 10 / 0 | 99 | 46 |
+| `direct` (no reasoning) | `841776244f51` | 0 | 0 / 0 / 0 | 13 | 51 |
+
+- **Without reasoning, every reply was usable.** That says nothing yet about how well it plays.
+- `no_strategy_v2` asks for at most three sentences and spells out the target rule. Fewer replies
+  were cut off; illegal keys didn't improve.
+- **Tried and dropped:** a rule in v2 saying that block is usually wasted when no enemy attacks.
+  Defend stayed at 57 of 120 and ending the turn rose from 1 to 8. (17 of 280 unusable.)
+- **Tried, not adopted:** writing "not attacking this turn" in the state instead of "intent: X".
+  Defend went from 46 to 35 of 120 with `no_strategy_v2`, but from 51 to 59 with `direct`. It would
+  change the state text, so every arm would have to be replayed.
+
 ## Limits to state in the paper
 
 - **The score includes random moves.** 7.7% of the LLM's choices were random fallbacks.

@@ -58,7 +58,12 @@ class PolicyConfig(_Section):
     max_tokens: int = Field(default=512, gt=0)
     top_p: float = Field(default=1.0, gt=0.0, le=1.0)
     # Which prompt in agent/prompts.py. A Literal so a typo fails here, at startup.
-    system_prompt: Literal["strategy", "no_strategy"] = "strategy"
+    system_prompt: Literal["strategy", "no_strategy", "no_strategy_v2", "direct"] = "strategy"
+
+    @property
+    def asks_for_reasoning(self) -> bool:
+        """Whether the user message asks for reasoning too; it has to match the system prompt."""
+        return self.system_prompt != "direct"
 
 
 class EvalConfig(_Section):

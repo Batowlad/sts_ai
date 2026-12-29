@@ -1,6 +1,13 @@
-"""System prompts for the LLM policy, picked by `policy.system_prompt` in the config:
-`SYSTEM_PROMPT` ('strategy') and `SYSTEM_PROMPT_NO_STRATEGY` ('no_strategy'), which is
-the same prompt without the <strategy> section and the rules that lean on it.
+"""System prompts for the LLM policy, picked by `policy.system_prompt` in the config
+(`SYSTEM_PROMPTS` at the bottom). Read one with `python -m agent.prompts direct`.
+
+  strategy         the full prompt
+  no_strategy      without the <strategy> section and the rules that lean on it
+  no_strategy_v2   no_strategy plus fixes for the mistakes the first LLM run made most
+  direct           no_strategy, but the reply is only the JSON: no reasoning
+
+Results are tied to the exact text (eval stores its hash), so don't edit a prompt that has
+been evaluated: add a variant.
 
 Sent on every step, so each line is paid for once per decision; eval/metrics.md puts the
 state text itself at ~200-300 tokens. It describes what `env/render.py` prints and what
@@ -239,3 +246,78 @@ the reasoning out of the JSON object and write no other JSON in the reply, becau
 the program reads only the last JSON object.
 </output_format>
 """
+
+
+def _variant(base: str, *changes: tuple[str, str]) -> str:
+    """`base` with some passages replaced, so that a variant can't drift from its base."""
+    for old, new in changes:
+        if base.count(old) != 1:
+            raise ValueError(f"expected exactly once in the base prompt: {old!r}")
+        base = base.replace(old, new)
+    return base
+
+
+SYSTEM_PROMPT_NO_STRATEGY_V2 = _variant(
+    SYSTEM_PROMPT_NO_STRATEGY,
+    # Long replies were nearly always the same sentences over and over.
+    ("""\
+1. Reasoning in plain English text: a few short sentences on the options that \
+matter, at most about 150 words. Replies are cut off at a length limit, and a reply \
+cut off before the JSON counts as no answer.
+""", """\
+1. Reasoning in plain English text: at most three short sentences on the options that \
+matter. Don't list the state again and don't say anything twice. Replies are cut off at \
+a length limit, and a reply cut off before the JSON counts as no answer.
+"""),
+    # The most common illegal key was an attack without its target.
+    ("around it. A list position", "around it. When the listed key ends in \"->\" and an enemy "
+     "number, keep that part, even if there is only one enemy. A list position"),
+)
+
+SYSTEM_PROMPT_DIRECT = _variant(
+    SYSTEM_PROMPT_NO_STRATEGY,
+    ("A reply without a valid key is wasted, however good the reasoning.",
+     "A reply without a valid key is wasted."),
+    ("choose it with a one-sentence reason.", "choose it."),
+    ("These show the format and the kind of reasoning wanted.", "These show the format."),
+    ("""\
+Jaw Worm hits for 11 and I have 18 HP. It has 40 HP, so I can't kill it this turn. \
+Two Defends give 10 block and cut the hit to 1, and my last energy can go to a Strike.
+""", ""),
+    ("""\
+Pommel Strike deals 9 damage and draws a card, for 1 energy. Warcry and Flex deal no \
+damage on their own, and the deck has only one card better than Strike at dealing it.
+""", ""),
+    ("""\
+I have 29 of 80 HP. Node 2 is an elite fight next. Node 4 is a normal fight and its \
+routes pass more rest sites.
+""", ""),
+    ("""\
+1. Reasoning in plain English text: a few short sentences on the options that \
+matter, at most about 150 words. Replies are cut off at a length limit, and a reply \
+cut off before the JSON counts as no answer.
+2. Then, as the last thing in the reply, exactly one JSON object with one field:
+""", """\
+Reply with exactly one JSON object with one field, and nothing before or after it:
+"""),
+    ("""\
+around it. A list position or a card name is not a key and will be rejected. Keep \
+the reasoning out of the JSON object and write no other JSON in the reply, because \
+the program reads only the last JSON object.
+""", """\
+around it. A list position or a card name is not a key and will be rejected.
+"""),
+)
+
+SYSTEM_PROMPTS = {
+    "strategy": SYSTEM_PROMPT,
+    "no_strategy": SYSTEM_PROMPT_NO_STRATEGY,
+    "no_strategy_v2": SYSTEM_PROMPT_NO_STRATEGY_V2,
+    "direct": SYSTEM_PROMPT_DIRECT,
+}
+
+
+if __name__ == "__main__":
+    import sys
+
+    print(SYSTEM_PROMPTS[sys.argv[1]])
