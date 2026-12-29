@@ -36,4 +36,7 @@ Thumbs.db
 *.jsonl
 
 # ---- Eval runs (agent/storage.py) ----
-results/
+results/*
+# Notes and per-game table for the paper
+!results/NOTES.md
+!results/per_seed.csv

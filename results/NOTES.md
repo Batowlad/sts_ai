@@ -1,0 +1,124 @@
+# Research notes
+
+Lab notebook for the paper: what was run, on what, what came out, and how far to trust it.
+Add an entry per experiment, and never edit an old result; add a correction under it.
+
+- `per_seed.csv` (next to this file): every game of every run below, one row per game.
+- `results/<run>/`: raw data, including every prompt and reply. **Not in git**, so back it up.
+- `eval/results.md`: the short table of record. `eval/eval_plan.md`: why the eval is built this way.
+
+## Question
+
+How well does a small LLM play Slay the Spire from a text description of the game, and how much
+do SFT and then GRPO improve it? Everything so far is the "before" side: no training yet.
+
+## Setup shared by all runs
+
+| | |
+|---|---|
+| Game | Slay the Spire, Ironclad, ascension 0, up to the act 3 boss |
+| Engine | `sts_lightspeed` (C++ reimplementation, own fork), commit `22aafe9` |
+| Seeds | 50 dev seeds, `configs/seeds/dev.txt`. 300 separate test seeds are still unplayed |
+| Seed draw | one random sample split in two, all >= 1,000,000 (`eval/seeds.py`) |
+| Input | text state plus the list of legal actions, each with a key. The draw pile's order is hidden |
+| Output | free-text reasoning, then `{"action": "<key>"}` |
+| Memory | none: every decision is a separate prompt, with no earlier turns |
+| Invalid answer | a random legal action is played instead, and counted |
+| Main metric | floor reached. Win rate is 0 everywhere so far, so it can't tell policies apart |
+| Statistics | paired by seed. BCa bootstrap for mean floors, Wilcoxon signed-rank for the difference, Wilson for rates, exact McNemar for wins. All intervals are 95% |
+| Hardware | RTX 4060 8 GB, driver 621.47 |
+
+## 2026-12-27: is the eval trustworthy?
+
+| Check | Result |
+|---|---|
+| A/A: random vs random, other policy seed | +0.14 floors [-0.56, +0.74], p = 0.53 |
+| Determinism: random twice, concurrency 8 and 5 | identical, 50 games and 2544 steps |
+| Power: always the first legal action vs random | -3.02 floors [-3.80, -2.36], p < 0.001 |
+| Spot check: one game replayed in the REPL | matches |
+
+The power check is an easy one: "first legal" nearly always ends the turn without playing a card.
+
+## 2026-12-28: `llm-smoke`, a 5-game pilot
+
+Untrained Qwen2.5-1.5B-Instruct, max_tokens 1024, commit `d7be32d` (plus an uncommitted edit to a
+`Dockerfile` comment). Mean floor 9.0 on the first 5 dev seeds. Used only to find problems, and it
+led to two changes. **Don't pool it with `llm-dev`.**
+
+- Forced moves (one legal action) no longer go to the model. In the pilot it often tried to play a
+  card when `end_turn` was the only option. This can't change a random game: replaying
+  `random-dev` with the new code gave the same 2544 moves.
+- max_tokens went from 1024 to 512. The longest reply that ended by itself had 457 tokens, and 47
+  of 789 hit the limit, typically by repeating the same sentences.
+
+## 2026-12-28: `llm-dev`, the untrained LLM vs random
+
+Qwen2.5-1.5B-Instruct, bfloat16, vLLM 0.30.0, temperature 1.0, top_p 0.2, max_tokens 512, policy
+seed 0, system prompt `no_strategy` (sha256 starts `d90375c5f1d7`), commit `5a988af`. About 30
+minutes of play for 50 games, 32 at once.
+
+| | `random-dev` | `llm-dev` |
+|---|---|---|
+| Floor, mean | 4.02 [3.32, 4.78] | 8.60 [7.56, 9.80] |
+| Floor, median | 4 | 7 |
+| Reached the act 1 boss (floor 16) | 0 of 50 | 8 of 50, 16% [8%, 29%] |
+| Beat it | 0 | 0 |
+| Wins | 0 [0%, 7.1%] | 0 [0%, 7.1%] |
+| Steps per game, mean | 51 | 139 |
+
+**The LLM gets +4.58 floors further [+3.34, +5.94], p < 0.001.** Better on 41 seeds, tied on 5,
+worse on 4.
+
+**Where the LLM's games end**
+
+| Killed in | Games |
+|---|---|
+| Elite fights | 27, 54% [40%, 67%]: Lagavulin 12, Gremlin Nob 10, Sentries 5 |
+| Normal fights | 14 |
+| Act 1 boss | 8: The Guardian 4, Hexaghost 2, Slime Boss 2 |
+| An event | 1 |
+
+Counted from the enemies in each game's last prompt. 26 of the 27 elite deaths are on floors 6 to 8.
+
+**Answer quality.** Of 6938 steps, 1523 (22%) were forced. Of the 5415 real choices, 419 (7.7%)
+gave no usable action: 273 were cut off at max_tokens, 137 named an illegal key (47 of them
+`play_card:STRIKE_RED` without a target) and 9 had no JSON. Replies that ended by themselves had a
+median of 97 tokens, 95% were under about 205 and the longest had 499. Average prompt: 1690 tokens.
+
+## Limits to state in the paper
+
+- **The score includes random moves.** 7.7% of the LLM's choices were random fallbacks.
+- **One model, one prompt, one sampling seed.** The intervals cover luck between seeds, not
+  between repeated runs of the LLM.
+- **Dev seeds.** Prompts will be chosen on these, which biases later dev numbers upwards. The
+  headline numbers must come from the 300 test seeds, played once after the setup is frozen.
+- **The simulator isn't the real game.** Known differences are marked `[engine: ...]` in prompts.
+- **Not exactly repeatable.** vLLM's results shift slightly with batching, so a rerun of the LLM
+  should match statistically, not move for move. The random runs do repeat exactly.
+- **The model may know the game** from its training data. That hasn't been measured.
+- **Sampling is close to greedy** at top_p 0.2, which may contribute to the repetition. Untested.
+- **Small effects are invisible.** Judging by the A/A test, 50 seeds show differences of about 1
+  floor and 300 seeds about 0.4.
+
+## Provenance quirks
+
+- `llm-dev` is marked `git_dirty`. The only difference was Windows line endings in four JSON files
+  under `game_data/`; the content matched the commit. Fixed in `583d5f2`.
+- `random-dev` is stamped `5cc6161`. The git history was rewritten later, and the same code is now
+  commit `75466d5` (identical tree `30d3e16`).
+
+## Reproduce
+
+```bash
+python -m eval.evaluate --name random-dev
+python -m eval.evaluate --name llm-dev --policy llm      # in Docker, needs the GPU
+python -m eval.compare results/random-dev results/llm-dev
+```
+
+Check out the commit named in the entry first: the defaults in `configs/default.yaml` will change.
+
+## Still to run
+
+- Prompt comparisons on the dev seeds. Log every variant tried, including the ones that fail.
+- The frozen setup on the 300 test seeds, for random and the untrained LLM.
+- The same after SFT and after GRPO.

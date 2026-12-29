@@ -1,0 +1,206 @@
+run,seed,status,outcome,floor,act,hp,max_hp,steps,forced,invalid,prompt_tokens,completion_tokens,last_screen,last_enemies
+random-dev,3965778,finished,PLAYER_LOSS,6,1,0,80,65,,0,0,0,BATTLE,Spike Slime M+Red Slaver+Spike Slime M+Red Slaver
+random-dev,14259214,finished,PLAYER_LOSS,6,1,0,81,64,,0,0,0,BATTLE,Looter+Looter
+random-dev,38388427,finished,PLAYER_LOSS,1,1,0,80,30,,0,0,0,BATTLE,Jaw Worm+Jaw Worm
+random-dev,68937089,finished,PLAYER_LOSS,1,1,0,80,27,,0,0,0,BATTLE,Jaw Worm+Jaw Worm
+random-dev,222592634,finished,PLAYER_LOSS,3,1,0,80,40,,0,0,0,BATTLE,Cultist+Cultist
+random-dev,223672452,finished,PLAYER_LOSS,4,1,0,80,74,,0,0,0,BATTLE,Green Louse+Red Louse+Green Louse+Green Louse+Red Louse+Green Louse
+random-dev,233293621,finished,PLAYER_LOSS,7,1,0,80,73,,0,0,0,BATTLE,Lagavulin+Lagavulin
+random-dev,253271383,finished,PLAYER_LOSS,6,1,0,80,63,,0,0,0,BATTLE,Lagavulin+Lagavulin
+random-dev,255367713,finished,PLAYER_LOSS,8,1,0,94,108,,0,0,0,BATTLE,Cultist+Cultist
+random-dev,311606417,finished,PLAYER_LOSS,4,1,0,80,70,,0,0,0,BATTLE,Looter+Looter
+random-dev,315811090,finished,PLAYER_LOSS,4,1,0,80,67,,0,0,0,BATTLE,Jaw Worm+Jaw Worm
+random-dev,323859178,finished,PLAYER_LOSS,3,1,0,80,48,,0,0,0,BATTLE,Jaw Worm+Jaw Worm
+random-dev,344031315,finished,PLAYER_LOSS,2,1,0,80,32,,0,0,0,BATTLE,Red Louse+Green Louse+Red Louse+Green Louse
+random-dev,345906027,finished,PLAYER_LOSS,5,1,0,80,57,,0,0,0,BATTLE,Cultist+Cultist
+random-dev,398332031,finished,PLAYER_LOSS,1,1,0,80,20,,0,0,0,BATTLE,Cultist+Cultist
+random-dev,412936100,finished,PLAYER_LOSS,5,1,0,80,59,,0,0,0,BATTLE,Jaw Worm+Jaw Worm
+random-dev,414047549,finished,PLAYER_LOSS,7,1,0,80,64,,0,0,0,BATTLE,Gremlin Nob+Gremlin Nob
+random-dev,415104623,finished,PLAYER_LOSS,4,1,0,88,54,,0,0,0,BATTLE,Cultist+Cultist
+random-dev,429958269,finished,PLAYER_LOSS,3,1,0,85,38,,0,0,0,BATTLE,Cultist+Cultist
+random-dev,442559277,finished,PLAYER_LOSS,1,1,0,80,17,,0,0,0,BATTLE,Cultist+Cultist
+random-dev,446544517,finished,PLAYER_LOSS,11,1,0,80,118,,0,0,0,BATTLE,Jaw Worm+Acid Slime M+Jaw Worm+Acid Slime M
+random-dev,454940716,finished,PLAYER_LOSS,10,1,0,80,74,,0,0,0,BATTLE,Acid Slime M+Acid Slime M+Acid Slime M+Acid Slime M
+random-dev,455561820,finished,PLAYER_LOSS,5,1,0,80,57,,0,0,0,BATTLE,Spike Slime L+Spike Slime L
+random-dev,488771511,finished,PLAYER_LOSS,6,1,0,80,87,,0,0,0,BATTLE,Gremlin Nob+Gremlin Nob
+random-dev,514299271,finished,PLAYER_LOSS,2,1,0,80,43,,0,0,0,BATTLE,Cultist+Cultist
+random-dev,533825341,finished,PLAYER_LOSS,2,1,0,96,36,,0,0,0,BATTLE,Cultist+Cultist
+random-dev,535061335,finished,PLAYER_LOSS,1,1,0,96,29,,0,0,0,BATTLE,Jaw Worm+Jaw Worm
+random-dev,537910163,finished,PLAYER_LOSS,4,1,0,80,46,,0,0,0,BATTLE,Jaw Worm+Jaw Worm
+random-dev,538103266,finished,PLAYER_LOSS,1,1,0,80,25,,0,0,0,BATTLE,Spike Slime S+Acid Slime M+Spike Slime S+Acid Slime M
+random-dev,559289927,finished,PLAYER_LOSS,6,1,0,80,59,,0,0,0,BATTLE,Gremlin Nob+Gremlin Nob
+random-dev,563969847,finished,PLAYER_LOSS,5,1,0,80,88,,0,0,0,BATTLE,Red Slaver+Red Slaver
+random-dev,564764821,finished,PLAYER_LOSS,8,1,0,80,86,,0,0,0,BATTLE,Fungi Beast+Fungi Beast+Fungi Beast+Fungi Beast
+random-dev,584615279,finished,PLAYER_LOSS,6,1,0,80,56,,0,0,0,BATTLE,Lagavulin+Lagavulin
+random-dev,626379211,finished,PLAYER_LOSS,2,1,0,80,37,,0,0,0,BATTLE,Jaw Worm+Jaw Worm
+random-dev,630722569,finished,PLAYER_LOSS,1,1,0,80,21,,0,0,0,BATTLE,Cultist+Cultist
+random-dev,642943665,finished,PLAYER_LOSS,8,1,0,80,51,,0,0,0,BATTLE,Blue Slaver+Blue Slaver
+random-dev,655398029,finished,PLAYER_LOSS,3,1,0,80,42,,0,0,0,BATTLE,Jaw Worm+Jaw Worm
+random-dev,670810183,finished,PLAYER_LOSS,1,1,0,80,19,,0,0,0,BATTLE,Cultist+Cultist
+random-dev,671173620,finished,PLAYER_LOSS,2,1,0,80,46,,0,0,0,BATTLE,Cultist+Cultist
+random-dev,755775895,finished,PLAYER_LOSS,3,1,0,96,35,,0,0,0,BATTLE,Cultist+Cultist
+random-dev,777021410,finished,PLAYER_LOSS,7,1,0,80,54,,0,0,0,BATTLE,Gremlin Nob+Gremlin Nob
+random-dev,794022399,finished,PLAYER_LOSS,1,1,0,80,23,,0,0,0,BATTLE,Cultist+Cultist
+random-dev,800111737,finished,PLAYER_LOSS,1,1,0,80,24,,0,0,0,BATTLE,Cultist+Cultist
+random-dev,830195885,finished,PLAYER_LOSS,8,1,0,80,73,,0,0,0,BATTLE,Mad Gremlin+Gremlin Wizard+Shield Gremlin+Mad Gremlin+Gremlin Wizard+Shield Gremlin
+random-dev,865437704,finished,PLAYER_LOSS,2,1,0,80,44,,0,0,0,BATTLE,Jaw Worm+Jaw Worm
+random-dev,890631687,finished,PLAYER_LOSS,1,1,0,80,30,,0,0,0,BATTLE,Cultist+Cultist
+random-dev,897942063,finished,PLAYER_LOSS,4,1,0,96,57,,0,0,0,BATTLE,Cultist+Cultist
+random-dev,900358826,finished,PLAYER_LOSS,3,1,0,80,42,,0,0,0,BATTLE,Jaw Worm+Jaw Worm
+random-dev,954576660,finished,PLAYER_LOSS,5,1,0,80,54,,0,0,0,BATTLE,Jaw Worm+Jaw Worm
+random-dev,999898052,finished,PLAYER_LOSS,1,1,0,80,18,,0,0,0,BATTLE,Jaw Worm+Jaw Worm
+random-dev-seed1,3965778,finished,PLAYER_LOSS,8,1,0,80,77,,0,0,0,BATTLE,Red Slaver+Red Slaver
+random-dev-seed1,14259214,finished,PLAYER_LOSS,8,1,0,88,93,,0,0,0,BATTLE,Blue Slaver+Blue Slaver
+random-dev-seed1,38388427,finished,PLAYER_LOSS,1,1,0,80,24,,0,0,0,BATTLE,Jaw Worm+Jaw Worm
+random-dev-seed1,68937089,finished,PLAYER_LOSS,1,1,0,88,19,,0,0,0,BATTLE,Jaw Worm+Jaw Worm
+random-dev-seed1,222592634,finished,PLAYER_LOSS,4,1,0,80,49,,0,0,0,BATTLE,Spike Slime M+Spike Slime M
+random-dev-seed1,223672452,finished,PLAYER_LOSS,3,1,0,72,51,,0,0,0,BATTLE,Cultist+Cultist
+random-dev-seed1,233293621,finished,PLAYER_LOSS,5,1,0,80,56,,0,0,0,BATTLE,Red Louse+Red Louse
+random-dev-seed1,253271383,finished,PLAYER_LOSS,3,1,0,80,63,,0,0,0,BATTLE,Green Louse+Green Louse
+random-dev-seed1,255367713,finished,PLAYER_LOSS,1,1,0,80,20,,0,0,0,BATTLE,Cultist+Cultist
+random-dev-seed1,311606417,finished,PLAYER_LOSS,7,1,0,67,82,,0,0,0,BATTLE,Sentry+Sentry
+random-dev-seed1,315811090,finished,PLAYER_LOSS,7,1,0,80,75,,0,0,0,BATTLE,Acid Slime M+Looter+Acid Slime M+Looter
+random-dev-seed1,323859178,finished,PLAYER_LOSS,2,1,0,80,46,,0,0,0,BATTLE,Jaw Worm+Jaw Worm
+random-dev-seed1,344031315,finished,PLAYER_LOSS,5,1,0,80,51,,0,0,0,BATTLE,Cultist+Cultist
+random-dev-seed1,345906027,finished,PLAYER_LOSS,4,1,0,80,63,,0,0,0,BATTLE,Cultist+Cultist
+random-dev-seed1,398332031,finished,PLAYER_LOSS,2,1,0,80,28,,0,0,0,BATTLE,Spike Slime S+Acid Slime M+Spike Slime S+Acid Slime M
+random-dev-seed1,412936100,finished,PLAYER_LOSS,6,1,0,80,86,,0,0,0,BATTLE,Lagavulin+Lagavulin
+random-dev-seed1,414047549,finished,PLAYER_LOSS,7,1,0,80,59,,0,0,0,BATTLE,Gremlin Nob+Gremlin Nob
+random-dev-seed1,415104623,finished,PLAYER_LOSS,1,1,0,88,28,,0,0,0,BATTLE,Jaw Worm+Jaw Worm
+random-dev-seed1,429958269,finished,PLAYER_LOSS,2,1,0,85,39,,0,0,0,BATTLE,Cultist+Cultist
+random-dev-seed1,442559277,finished,PLAYER_LOSS,1,1,0,80,25,,0,0,0,BATTLE,Cultist+Cultist
+random-dev-seed1,446544517,finished,PLAYER_LOSS,12,1,0,80,119,,0,0,0,BATTLE,Fungi Beast+Acid Slime M+Fungi Beast+Acid Slime M
+random-dev-seed1,454940716,finished,PLAYER_LOSS,6,1,0,80,50,,0,0,0,BATTLE,Jaw Worm+Jaw Worm
+random-dev-seed1,455561820,finished,PLAYER_LOSS,4,1,0,80,48,,0,0,0,BATTLE,Green Louse+Green Louse+Green Louse+Green Louse
+random-dev-seed1,488771511,finished,PLAYER_LOSS,10,1,0,80,111,,0,0,0,BATTLE,Acid Slime L+Acid Slime L
+random-dev-seed1,514299271,finished,PLAYER_LOSS,6,1,0,80,70,,0,0,0,BATTLE,Gremlin Wizard+Sneaky Gremlin+Sneaky Gremlin+Shield Gremlin+Gremlin Wizard+Sneaky Gremlin+Sneaky Gremlin+Shield Gremlin
+random-dev-seed1,533825341,finished,PLAYER_LOSS,2,1,0,96,43,,0,0,0,BATTLE,Cultist+Cultist
+random-dev-seed1,535061335,finished,PLAYER_LOSS,2,1,0,80,37,,0,0,0,BATTLE,Spike Slime S+Acid Slime M+Spike Slime S+Acid Slime M
+random-dev-seed1,537910163,finished,PLAYER_LOSS,6,1,0,80,55,,0,0,0,BATTLE,Lagavulin+Lagavulin
+random-dev-seed1,538103266,finished,PLAYER_LOSS,6,1,0,85,91,,0,0,0,BATTLE,Lagavulin+Lagavulin
+random-dev-seed1,559289927,finished,PLAYER_LOSS,7,1,0,80,77,,0,0,0,BATTLE,Fungi Beast+Fungi Beast+Fungi Beast+Fungi Beast
+random-dev-seed1,563969847,finished,PLAYER_LOSS,4,1,0,80,57,,0,0,0,BATTLE,Acid Slime M+Cultist+Acid Slime M+Cultist
+random-dev-seed1,564764821,finished,PLAYER_LOSS,5,1,0,72,54,,0,0,0,BATTLE,Jaw Worm+Jaw Worm
+random-dev-seed1,584615279,finished,PLAYER_LOSS,6,1,0,80,115,,0,0,0,BATTLE,Lagavulin+Lagavulin
+random-dev-seed1,626379211,finished,PLAYER_LOSS,5,1,0,80,53,,0,0,0,BATTLE,Fungi Beast+Fungi Beast
+random-dev-seed1,630722569,finished,PLAYER_LOSS,1,1,0,88,22,,0,0,0,BATTLE,Cultist+Cultist
+random-dev-seed1,642943665,finished,PLAYER_LOSS,3,1,0,80,44,,0,0,0,BATTLE,Cultist+Cultist
+random-dev-seed1,655398029,finished,PLAYER_LOSS,3,1,0,80,31,,0,0,0,BATTLE,Jaw Worm+Jaw Worm
+random-dev-seed1,670810183,finished,PLAYER_LOSS,3,1,0,80,68,,0,0,0,BATTLE,Jaw Worm+Jaw Worm
+random-dev-seed1,671173620,finished,PLAYER_LOSS,4,1,0,80,62,,0,0,0,BATTLE,Spike Slime S+Acid Slime S+Spike Slime S+Spike Slime S+Acid Slime S+Spike Slime S+Acid Slime S+Spike Slime S+Spike Slime S+Acid Slime S
+random-dev-seed1,755775895,finished,PLAYER_LOSS,7,1,0,80,77,,0,0,0,BATTLE,Shield Gremlin+Mad Gremlin+Gremlin Wizard+Shield Gremlin+Mad Gremlin+Gremlin Wizard
+random-dev-seed1,777021410,finished,PLAYER_LOSS,5,1,0,80,54,,0,0,0,BATTLE,Green Louse+Red Louse+Red Louse+Green Louse+Red Louse+Red Louse
+random-dev-seed1,794022399,finished,PLAYER_LOSS,1,1,0,80,29,,0,0,0,BATTLE,Cultist+Cultist
+random-dev-seed1,800111737,finished,PLAYER_LOSS,1,1,0,80,19,,0,0,0,BATTLE,Cultist+Cultist
+random-dev-seed1,830195885,finished,PLAYER_LOSS,7,1,0,80,67,,0,0,0,BATTLE,Fungi Beast+Fungi Beast+Fungi Beast+Fungi Beast
+random-dev-seed1,865437704,finished,PLAYER_LOSS,3,1,0,72,39,,0,0,0,BATTLE,Jaw Worm+Jaw Worm
+random-dev-seed1,890631687,finished,PLAYER_LOSS,1,1,0,85,30,,0,0,0,BATTLE,Cultist+Cultist
+random-dev-seed1,897942063,finished,PLAYER_LOSS,2,1,0,96,48,,0,0,0,BATTLE,Jaw Worm+Jaw Worm
+random-dev-seed1,900358826,finished,PLAYER_LOSS,3,1,0,74,59,,0,0,0,BATTLE,Jaw Worm+Jaw Worm
+random-dev-seed1,954576660,finished,PLAYER_LOSS,3,1,0,80,56,,0,0,0,BATTLE,Jaw Worm+Jaw Worm
+random-dev-seed1,999898052,finished,PLAYER_LOSS,2,1,0,88,29,,0,0,0,BATTLE,Cultist+Cultist
+first-legal-dev,3965778,finished,PLAYER_LOSS,1,1,0,80,10,,0,0,0,BATTLE,Cultist+Cultist
+first-legal-dev,14259214,finished,PLAYER_LOSS,1,1,0,80,9,,0,0,0,BATTLE,Cultist+Cultist
+first-legal-dev,38388427,finished,PLAYER_LOSS,1,1,0,80,12,,0,0,0,BATTLE,Jaw Worm+Jaw Worm
+first-legal-dev,68937089,finished,PLAYER_LOSS,1,1,0,80,11,,0,0,0,BATTLE,Jaw Worm+Jaw Worm
+first-legal-dev,222592634,finished,PLAYER_LOSS,1,1,0,80,12,,0,0,0,BATTLE,Green Louse+Green Louse+Green Louse+Green Louse
+first-legal-dev,223672452,finished,PLAYER_LOSS,1,1,0,80,11,,0,0,0,BATTLE,Spike Slime S+Acid Slime M+Spike Slime S+Acid Slime M
+first-legal-dev,233293621,finished,PLAYER_LOSS,1,1,0,80,10,,0,0,0,BATTLE,Cultist+Cultist
+first-legal-dev,253271383,finished,PLAYER_LOSS,1,1,0,80,10,,0,0,0,BATTLE,Cultist+Cultist
+first-legal-dev,255367713,finished,PLAYER_LOSS,1,1,0,80,10,,0,0,0,BATTLE,Cultist+Cultist
+first-legal-dev,311606417,finished,PLAYER_LOSS,1,1,0,80,13,,0,0,0,BATTLE,Jaw Worm+Jaw Worm
+first-legal-dev,315811090,finished,PLAYER_LOSS,1,1,0,80,17,,0,0,0,BATTLE,Green Louse+Green Louse+Green Louse+Green Louse
+first-legal-dev,323859178,finished,PLAYER_LOSS,1,1,0,80,10,,0,0,0,BATTLE,Red Louse+Red Louse+Red Louse+Red Louse
+first-legal-dev,344031315,finished,PLAYER_LOSS,1,1,0,80,11,,0,0,0,BATTLE,Jaw Worm+Jaw Worm
+first-legal-dev,345906027,finished,PLAYER_LOSS,1,1,0,80,11,,0,0,0,BATTLE,Red Louse+Green Louse+Red Louse+Green Louse
+first-legal-dev,398332031,finished,PLAYER_LOSS,1,1,0,80,10,,0,0,0,BATTLE,Cultist+Cultist
+first-legal-dev,412936100,finished,PLAYER_LOSS,1,1,0,80,19,,0,0,0,BATTLE,Acid Slime S+Spike Slime M+Acid Slime S+Spike Slime M
+first-legal-dev,414047549,finished,PLAYER_LOSS,1,1,0,80,12,,0,0,0,BATTLE,Green Louse+Red Louse+Green Louse+Red Louse
+first-legal-dev,415104623,finished,PLAYER_LOSS,1,1,0,80,13,,0,0,0,BATTLE,Jaw Worm+Jaw Worm
+first-legal-dev,429958269,finished,PLAYER_LOSS,1,1,0,80,15,,0,0,0,BATTLE,Green Louse+Green Louse+Green Louse+Green Louse
+first-legal-dev,442559277,finished,PLAYER_LOSS,1,1,0,80,10,,0,0,0,BATTLE,Cultist+Cultist
+first-legal-dev,446544517,finished,PLAYER_LOSS,1,1,0,80,10,,0,0,0,BATTLE,Cultist+Cultist
+first-legal-dev,454940716,finished,PLAYER_LOSS,1,1,0,80,14,,0,0,0,BATTLE,Green Louse+Green Louse+Green Louse+Green Louse
+first-legal-dev,455561820,finished,PLAYER_LOSS,1,1,0,80,12,,0,0,0,BATTLE,Spike Slime S+Acid Slime M+Spike Slime S+Acid Slime M
+first-legal-dev,488771511,finished,PLAYER_LOSS,1,1,0,80,10,,0,0,0,BATTLE,Spike Slime S+Acid Slime M+Spike Slime S+Acid Slime M
+first-legal-dev,514299271,finished,PLAYER_LOSS,1,1,0,80,18,,0,0,0,BATTLE,Acid Slime S+Spike Slime M+Acid Slime S+Spike Slime M
+first-legal-dev,533825341,finished,PLAYER_LOSS,1,1,0,80,15,,0,0,0,BATTLE,Green Louse+Green Louse+Green Louse+Green Louse
+first-legal-dev,535061335,finished,PLAYER_LOSS,1,1,0,80,13,,0,0,0,BATTLE,Jaw Worm+Jaw Worm
+first-legal-dev,537910163,finished,PLAYER_LOSS,1,1,0,80,19,,0,0,0,BATTLE,Acid Slime S+Spike Slime M+Acid Slime S+Spike Slime M
+first-legal-dev,538103266,finished,PLAYER_LOSS,1,1,0,80,11,,0,0,0,BATTLE,Spike Slime S+Acid Slime M+Spike Slime S+Acid Slime M
+first-legal-dev,559289927,finished,PLAYER_LOSS,1,1,0,80,11,,0,0,0,BATTLE,Red Louse+Green Louse+Red Louse+Green Louse
+first-legal-dev,563969847,finished,PLAYER_LOSS,1,1,0,80,10,,0,0,0,BATTLE,Cultist+Cultist
+first-legal-dev,564764821,finished,PLAYER_LOSS,1,1,0,80,10,,0,0,0,BATTLE,Red Louse+Red Louse+Red Louse+Red Louse
+first-legal-dev,584615279,finished,PLAYER_LOSS,1,1,0,80,12,,0,0,0,BATTLE,Green Louse+Red Louse+Green Louse+Red Louse
+first-legal-dev,626379211,finished,PLAYER_LOSS,1,1,0,80,10,,0,0,0,BATTLE,Cultist+Cultist
+first-legal-dev,630722569,finished,PLAYER_LOSS,1,1,0,80,10,,0,0,0,BATTLE,Cultist+Cultist
+first-legal-dev,642943665,finished,PLAYER_LOSS,1,1,0,80,10,,0,0,0,BATTLE,Green Louse+Red Louse+Green Louse+Red Louse
+first-legal-dev,655398029,finished,PLAYER_LOSS,1,1,0,80,11,,0,0,0,BATTLE,Spike Slime S+Acid Slime M+Spike Slime S+Acid Slime M
+first-legal-dev,670810183,finished,PLAYER_LOSS,1,1,0,80,9,,0,0,0,BATTLE,Cultist+Cultist
+first-legal-dev,671173620,finished,PLAYER_LOSS,1,1,0,80,19,,0,0,0,BATTLE,Acid Slime S+Spike Slime M+Acid Slime S+Spike Slime M
+first-legal-dev,755775895,finished,PLAYER_LOSS,1,1,0,80,14,,0,0,0,BATTLE,Jaw Worm+Jaw Worm
+first-legal-dev,777021410,finished,PLAYER_LOSS,1,1,0,80,16,,0,0,0,BATTLE,Green Louse+Green Louse+Green Louse+Green Louse
+first-legal-dev,794022399,finished,PLAYER_LOSS,1,1,0,80,9,,0,0,0,BATTLE,Cultist+Cultist
+first-legal-dev,800111737,finished,PLAYER_LOSS,1,1,0,80,10,,0,0,0,BATTLE,Cultist+Cultist
+first-legal-dev,830195885,finished,PLAYER_LOSS,1,1,0,80,12,,0,0,0,BATTLE,Jaw Worm+Jaw Worm
+first-legal-dev,865437704,finished,PLAYER_LOSS,1,1,0,80,12,,0,0,0,BATTLE,Red Louse+Green Louse+Red Louse+Green Louse
+first-legal-dev,890631687,finished,PLAYER_LOSS,1,1,0,80,10,,0,0,0,BATTLE,Cultist+Cultist
+first-legal-dev,897942063,finished,PLAYER_LOSS,1,1,0,80,19,,0,0,0,BATTLE,Acid Slime S+Spike Slime M+Acid Slime S+Spike Slime M
+first-legal-dev,900358826,finished,PLAYER_LOSS,1,1,0,80,13,,0,0,0,BATTLE,Green Louse+Green Louse+Green Louse+Green Louse
+first-legal-dev,954576660,finished,PLAYER_LOSS,1,1,0,80,10,,0,0,0,BATTLE,Cultist+Cultist
+first-legal-dev,999898052,finished,PLAYER_LOSS,1,1,0,80,12,,0,0,0,BATTLE,Jaw Worm+Jaw Worm
+llm-smoke,454940716,finished,PLAYER_LOSS,11,1,0,80,239,,30,392851,40076,BATTLE,Jaw Worm+Spike Slime M+Jaw Worm+Spike Slime M
+llm-smoke,564764821,finished,PLAYER_LOSS,10,1,0,80,133,,27,221859,21533,EVENT_SCREEN,
+llm-smoke,794022399,finished,PLAYER_LOSS,13,1,0,80,255,,54,436885,45529,BATTLE,Looter+Looter
+llm-smoke,865437704,finished,PLAYER_LOSS,5,1,0,80,73,,11,116842,9783,BATTLE,Red Slaver+Red Slaver
+llm-smoke,954576660,finished,PLAYER_LOSS,6,1,0,80,89,,15,148174,13567,BATTLE,Sentry+Sentry+Sentry+Sentry
+llm-dev,3965778,finished,PLAYER_LOSS,14,1,0,80,148,35,13,187376,16317,BATTLE,Sneaky Gremlin+Sneaky Gremlin+Sneaky Gremlin+Sneaky Gremlin
+llm-dev,14259214,finished,PLAYER_LOSS,7,1,0,74,151,33,7,196916,14050,BATTLE,Gremlin Nob+Gremlin Nob
+llm-dev,38388427,finished,PLAYER_LOSS,6,1,0,80,89,22,2,110811,7721,BATTLE,Gremlin Nob+Gremlin Nob
+llm-dev,68937089,finished,PLAYER_LOSS,6,1,0,80,125,25,10,165698,14511,BATTLE,Lagavulin+Lagavulin
+llm-dev,222592634,finished,PLAYER_LOSS,12,1,0,80,181,45,5,224993,15942,BATTLE,Spike Slime M+Blue Slaver+Spike Slime M+Blue Slaver
+llm-dev,223672452,finished,PLAYER_LOSS,16,1,0,80,204,41,19,303038,25581,BATTLE,The Guardian+The Guardian
+llm-dev,233293621,finished,PLAYER_LOSS,16,1,0,88,181,41,19,247734,19643,BATTLE,Acid Slime M+Acid Slime M
+llm-dev,253271383,finished,PLAYER_LOSS,8,1,0,80,177,46,9,214950,16003,BATTLE,Lagavulin+Lagavulin
+llm-dev,255367713,finished,PLAYER_LOSS,8,1,0,80,156,34,5,202530,15132,BATTLE,Cultist+Cultist
+llm-dev,311606417,finished,PLAYER_LOSS,8,1,0,80,115,25,7,150839,12002,BATTLE,Lagavulin+Lagavulin
+llm-dev,315811090,finished,PLAYER_LOSS,5,1,0,80,103,23,7,135554,10274,BATTLE,Jaw Worm+Jaw Worm
+llm-dev,323859178,finished,PLAYER_LOSS,11,1,0,80,170,36,9,221477,15386,BATTLE,Sneaky Gremlin+Fat Gremlin+Mad Gremlin+Sneaky Gremlin+Fat Gremlin+Mad Gremlin
+llm-dev,344031315,finished,PLAYER_LOSS,7,1,0,80,118,24,6,157914,12565,BATTLE,Lagavulin+Lagavulin
+llm-dev,345906027,finished,PLAYER_LOSS,6,1,0,80,90,21,5,114865,8813,BATTLE,Gremlin Nob+Gremlin Nob
+llm-dev,398332031,finished,PLAYER_LOSS,7,1,0,72,149,34,8,196582,14334,BATTLE,Lagavulin+Lagavulin
+llm-dev,412936100,finished,PLAYER_LOSS,6,1,0,80,103,28,10,125910,9646,BATTLE,Lagavulin+Lagavulin
+llm-dev,414047549,finished,PLAYER_LOSS,7,1,0,72,106,24,9,133284,9960,BATTLE,Gremlin Nob+Gremlin Nob
+llm-dev,415104623,finished,PLAYER_LOSS,6,1,0,80,123,17,12,176689,14051,BATTLE,Sentry+Sentry+Sentry+Sentry
+llm-dev,429958269,finished,PLAYER_LOSS,16,1,0,80,244,59,11,321898,24509,BATTLE,The Guardian+The Guardian
+llm-dev,442559277,finished,PLAYER_LOSS,6,1,0,74,145,31,4,188093,12801,BATTLE,Lagavulin+Lagavulin
+llm-dev,446544517,finished,PLAYER_LOSS,8,1,0,80,84,17,3,112303,8422,BATTLE,Gremlin Nob+Gremlin Nob
+llm-dev,454940716,finished,PLAYER_LOSS,8,1,0,80,125,22,17,172570,15201,BATTLE,Fungi Beast+Fungi Beast+Fungi Beast+Fungi Beast
+llm-dev,455561820,finished,PLAYER_LOSS,6,1,0,80,137,32,5,179120,13726,BATTLE,Sentry+Sentry+Sentry+Sentry
+llm-dev,488771511,finished,PLAYER_LOSS,16,1,0,80,194,38,2,260332,17729,BATTLE,The Guardian+The Guardian
+llm-dev,514299271,finished,PLAYER_LOSS,16,1,0,80,293,71,17,389636,31622,BATTLE,Hexaghost+Hexaghost
+llm-dev,533825341,finished,PLAYER_LOSS,8,1,0,80,144,28,5,194502,14694,BATTLE,Gremlin Nob+Gremlin Nob
+llm-dev,535061335,finished,PLAYER_LOSS,6,1,0,80,91,19,9,117158,9126,BATTLE,Lagavulin+Lagavulin
+llm-dev,537910163,finished,PLAYER_LOSS,8,1,0,80,153,31,12,206338,15637,BATTLE,Sentry+Sentry+Sentry+Sentry+Sentry+Sentry
+llm-dev,538103266,finished,PLAYER_LOSS,6,1,0,80,117,25,8,153083,13109,BATTLE,Lagavulin+Lagavulin
+llm-dev,559289927,finished,PLAYER_LOSS,6,1,0,80,93,20,5,121452,9688,BATTLE,Gremlin Nob+Gremlin Nob
+llm-dev,563969847,finished,PLAYER_LOSS,6,1,0,80,130,32,5,163150,12496,BATTLE,Lagavulin+Lagavulin
+llm-dev,564764821,finished,PLAYER_LOSS,8,1,0,80,104,25,7,136058,11790,BATTLE,Sentry+Sentry+Sentry+Sentry
+llm-dev,584615279,finished,PLAYER_LOSS,7,1,0,80,57,15,3,69895,5179,BATTLE,Lagavulin+Lagavulin
+llm-dev,626379211,finished,PLAYER_LOSS,5,1,0,80,63,16,0,83105,5358,BATTLE,Green Louse+Green Louse+Green Louse+Green Louse
+llm-dev,630722569,finished,PLAYER_LOSS,16,1,0,80,254,57,11,338317,26351,BATTLE,Hexaghost+Hexaghost
+llm-dev,642943665,finished,PLAYER_LOSS,3,1,0,80,79,15,7,103698,8099,BATTLE,Jaw Worm+Jaw Worm
+llm-dev,655398029,finished,PLAYER_LOSS,13,1,0,80,167,35,7,219960,15015,BATTLE,Cultist+Cultist
+llm-dev,670810183,finished,PLAYER_LOSS,6,1,0,80,108,24,6,140530,9827,BATTLE,Sentry+Sentry+Sentry+Sentry
+llm-dev,671173620,finished,PLAYER_LOSS,5,1,0,80,84,19,11,109572,10183,BATTLE,Acid Slime S+Spike Slime S+Spike Slime S+Acid Slime S+Spike Slime S+Spike Slime S
+llm-dev,755775895,finished,PLAYER_LOSS,5,1,0,80,100,22,5,126515,9140,BATTLE,Gremlin Wizard+Shield Gremlin+Sneaky Gremlin+Sneaky Gremlin+Gremlin Wizard+Shield Gremlin+Sneaky Gremlin+Sneaky Gremlin
+llm-dev,777021410,finished,PLAYER_LOSS,6,1,0,80,134,31,5,170776,12410,BATTLE,Gremlin Nob+Gremlin Nob
+llm-dev,794022399,finished,PLAYER_LOSS,16,1,0,80,229,44,16,314068,25293,BATTLE,The Guardian+The Guardian
+llm-dev,800111737,finished,PLAYER_LOSS,4,1,0,80,90,20,4,117557,7975,BATTLE,Gremlin Wizard+Gremlin Wizard
+llm-dev,830195885,finished,PLAYER_LOSS,13,1,0,80,170,38,18,231253,21074,BATTLE,Shield Gremlin+Sneaky Gremlin+Fat Gremlin+Shield Gremlin+Sneaky Gremlin+Fat Gremlin
+llm-dev,865437704,finished,PLAYER_LOSS,6,1,0,74,125,24,6,163383,12664,BATTLE,Gremlin Nob+Gremlin Nob
+llm-dev,890631687,finished,PLAYER_LOSS,1,1,0,72,36,7,2,47042,2902,BATTLE,Cultist+Cultist
+llm-dev,897942063,finished,PLAYER_LOSS,7,1,0,80,129,23,4,177245,12707,BATTLE,Lagavulin+Lagavulin
+llm-dev,900358826,finished,PLAYER_LOSS,7,1,0,80,128,32,8,157904,11545,EVENT_SCREEN,
+llm-dev,954576660,finished,PLAYER_LOSS,14,1,0,87,240,58,17,315836,26030,BATTLE,Gremlin Nob+Gremlin Nob
+llm-dev,999898052,finished,PLAYER_LOSS,16,1,0,80,202,39,17,282964,25096,BATTLE,Spike Slime L+Acid Slime L+Spike Slime L+Acid Slime L
