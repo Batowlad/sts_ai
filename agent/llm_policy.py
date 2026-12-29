@@ -24,6 +24,8 @@ class LLMPolicy:
         self.cfg = cfg
         self.system_prompt = SYSTEM_PROMPTS[self.cfg.policy.system_prompt]
         self.model = LLM(model=self.cfg.policy.model,
+                    revision=self.cfg.policy.model_revision,
+                    tokenizer_revision=self.cfg.policy.model_revision,
                     dtype="bfloat16",
                     trust_remote_code=True,
 #                   quantization="bitsandbytes" - for now commented out, not sure if it will be necessary tbh

@@ -210,6 +210,34 @@ at 7.7%, but map choices at 15.5% (25 of 161), and a failure is more likely righ
   the reasoning prompt. Untested: its real failures may cost more or less than uniform drops.
 - One drop pattern (policy seed 0) was tried.
 
+## Frozen setup `baseline-v1` and the plan for the 300 test seeds
+
+**Written before any test seed was played.** Git tag `baseline-v1`, configs in `configs/frozen/`.
+
+| Run | Config | What |
+|---|---|---|
+| `random-test` | `random.yaml` | random legal moves |
+| `llm-test-direct` | `direct.yaml` | answer only |
+| `llm-test-direct-drop` | `direct_drop.yaml` | answer only, 7.7% of the answers replaced by random moves |
+| `llm-test` | `no_strategy.yaml` | reasoning first |
+
+- Model: Qwen/Qwen2.5-1.5B-Instruct, revision `989aa7980e4cf806f80c7fef2b1adb7bc71aa306`. The dev runs didn't pin
+  it, but this is the only version in the model cache.
+- Docker image: `sha256:2359ac51bb30331e84b660a19b7824f3c947929f7118279aad82b22441996d7d`, kept
+  locally as `sts-agent:baseline-v1`.
+- Everything else equals the dev runs. Every run is reported, whatever comes out.
+
+**Comparisons, all on floor reached, paired by seed**
+
+1. `llm-test` vs `random-test`: does the untrained model beat random?
+2. `llm-test-direct` vs `llm-test`: is answering directly better?
+3. `llm-test-direct-drop` vs `llm-test-direct`: what do the random moves cost?
+4. `llm-test-direct-drop` vs `llm-test`: is a gap left at a similar fallback rate? This is the
+   question the dev seeds left open (+1.22 [-0.28, +2.68]).
+
+The four p-values get a Holm correction. Act 1 clears, wins and causes of death are secondary.
+The drop rate stays 7.7%, even if `llm-test` turns out to have a slightly different fallback rate.
+
 ## Limits to state in the paper
 
 - **The score includes random moves.** 7.7% of the LLM's choices were random fallbacks.

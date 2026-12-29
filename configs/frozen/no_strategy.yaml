@@ -1,0 +1,30 @@
+# FROZEN, baseline-v1: untrained LLM, reasoning first
+# Do not edit; tests/test_frozen.py checks. A new setup gets new files and a new tag.
+#   python -m eval.evaluate --name llm-test --config configs/frozen/no_strategy.yaml
+env:
+  character: IRONCLAD
+  seed: 42                 # unused by eval, which takes its seeds from the file below
+  ascension: 0
+  reveal_draw_pile: false
+  describe_hand: true
+  describe_deck: true
+  route_summary: true
+  ascii_map: false
+rollout:
+  max_steps: 2000
+policy:
+  kind: llm
+  seed: 0
+  model: Qwen/Qwen2.5-1.5B-Instruct
+  model_revision: 989aa7980e4cf806f80c7fef2b1adb7bc71aa306
+  temperature: 1.0
+  max_tokens: 512
+  top_p: 0.2
+  system_prompt: no_strategy
+  drop_rate: 0.0
+eval:
+  seeds: configs/seeds/test.txt
+  out_dir: results
+  concurrency: 32
+  step_timeout: 30.0
+  invalid_output: random_legal

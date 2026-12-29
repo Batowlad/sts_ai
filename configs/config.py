@@ -54,6 +54,7 @@ class PolicyConfig(_Section):
     kind: Literal["random", "first_legal", "llm"] = "random"
     seed: int = 0                       # the policy's own randomness, not the game's
     model: str = "Qwen/Qwen2.5-1.5B-Instruct"
+    model_revision: str | None = None   # Hugging Face commit; None = whatever is newest there
     temperature: float = Field(default=1.0, ge=0.0, le=2.0)
     max_tokens: int = Field(default=512, gt=0)
     top_p: float = Field(default=1.0, gt=0.0, le=1.0)
