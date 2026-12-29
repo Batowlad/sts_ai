@@ -111,6 +111,37 @@ are playable. The states come from games played with `no_strategy`. One sample p
   Defend went from 46 to 35 of 120 with `no_strategy_v2`, but from 51 to 59 with `direct`. It would
   change the state text, so every arm would have to be replayed.
 
+## 2026-12-29: prompt comparison on the dev seeds
+
+Same model, seeds and sampling as `llm-dev`; only the system prompt differs (for `direct`, also the
+last line of the user message, which no longer asks for reasoning). 50 games each, all finished.
+`llm-dev-strategy` ran on commit `bc8f4da`, `llm-dev-direct` on `970babc` (that only adds the search
+bot script).
+
+| | `llm-dev` (no_strategy) | `llm-dev-strategy` | `llm-dev-direct` |
+|---|---|---|---|
+| Floor, mean | 8.60 [7.56, 9.80] | 8.74 [7.64, 9.92] | 12.30 [10.70, 13.94] |
+| Floor, median | 7 | 7 | 13 |
+| Difference from `llm-dev` | | +0.14 [-1.32, +1.56], p = 0.84 | **+3.70 [+1.92, +5.52], p < 0.001** |
+| Better / tied / worse than `llm-dev` | | 17 / 13 / 20 | 30 / 11 / 9 |
+| Reached floor 16 | 8 | 7 | 19 |
+| Act 1 clears | 0 | 0 | 8, 16% [8%, 29%], p = 0.008 |
+| Wins | 0 | 0 | 0 |
+| Unusable answers, of choices | 7.7% | 9.1% | 0.1% (7 of 8138) |
+| Tokens per reply | 131 | 130 | 13 |
+| Died to an act 1 elite | 27 | 18 | 17 |
+| Play time | 29 min | 32 min | 8 min |
+
+- **Before training, answering directly beats reasoning first.** Part of the gap may be format:
+  the reasoning runs lose 8-9% of their choices to random moves and `direct` almost none. How much
+  is not separated yet.
+- **Written strategy tips made no measurable difference.** With 50 seeds, an effect of about 1.5
+  floors either way can't be ruled out. The advice on elites wasn't visibly followed: with another
+  kind of room on offer it still chose the elite 13 of 25 times (`llm-dev`: 14 of 25).
+- Playing Defend with no attack coming is not fixed by dropping the reasoning: 352 of 865 such
+  moves in `direct`, 250 of 572 in `llm-dev`.
+- 24 of the unusable `strategy` answers are the literal placeholder `<key>`.
+
 ## Limits to state in the paper
 
 - **The score includes random moves.** 7.7% of the LLM's choices were random fallbacks.
