@@ -59,6 +59,9 @@ class PolicyConfig(_Section):
     top_p: float = Field(default=1.0, gt=0.0, le=1.0)
     # Which prompt in agent/prompts.py. A Literal so a typo fails here, at startup.
     system_prompt: Literal["strategy", "no_strategy", "no_strategy_v2", "direct"] = "strategy"
+    # Share of answers thrown away and replaced by a random legal move, on purpose. Only for
+    # the control run described in agent/drop_answers.py.
+    drop_rate: float = Field(default=0.0, ge=0.0, le=1.0)
 
     @property
     def asks_for_reasoning(self) -> bool:

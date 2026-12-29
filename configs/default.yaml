@@ -34,6 +34,7 @@ policy:
   max_tokens: 512          # longer replies are nearly always loops, and every game waits for them
   top_p: 0.2
   system_prompt: no_strategy  # see agent/prompts.py for the choices
+  drop_rate: 0.0           # answers thrown away on purpose, for a control run (agent/drop_answers.py)
 
 # python -m eval.evaluate (eval/eval_plan.md)
 eval:

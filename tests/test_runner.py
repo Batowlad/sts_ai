@@ -9,6 +9,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from agent.drop_answers import DROPPED, DropAnswers
 from agent.interface import Completion, Query
 from agent.random_policy import FirstLegalPolicy, RandomPolicy
 from agent.runner import Episode, Game, run_episode
@@ -73,6 +74,21 @@ def test_bad_output_falls_back_and_is_counted():
         for s in steps:
             assert not s.valid and s.fallback and s.parse_error and s.output == text
             assert f'"{s.key}"' in s.prompt
+
+
+def test_dropped_answers_are_ordinary_fallbacks():
+    game, steps = run_episode(SEED, DropAnswers(RandomPolicy(), 1.0), _cfg())
+    choices = [s for s in steps if not s.forced]
+    assert game.fallbacks == len(choices) > 0
+    assert all(s.output == "" and s.finish_reason == DROPPED for s in choices)
+
+    plain, dropping = RandomPolicy(), DropAnswers(RandomPolicy(), 0.077)
+    queries = [Query(s, t, "", "", frozenset("ab")) for s in range(100) for t in range(100)]
+    before, after = plain.act_batch(queries), dropping.act_batch(queries)
+    dropped = [a.finish_reason == DROPPED for a in after]
+    assert 0.07 < sum(dropped) / len(queries) < 0.084
+    assert all(d or a == b for a, b, d in zip(after, before, dropped))      # the rest untouched
+    assert after == [dropping.act_batch([q])[0] for q in queries]           # whatever the batch
 
 
 def test_forced_moves_skip_the_policy():

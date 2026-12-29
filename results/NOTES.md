@@ -153,6 +153,32 @@ although the offline screen had suggested fewer: a screen on saved states doesn'
 derived from and its shorter version, and neither tips nor shorter reasoning helped. Three variants
 were tried against `llm-dev` in games; the `direct` result holds after correcting for that.
 
+## 2026-12-29: control, `direct` with random moves (`llm-dev-direct-drop`)
+
+**Written before the run.**
+
+**Observation.** `direct` loses almost none of its choices to random fallback moves: 7 of 8138
+(0.1%), against 419 of 5415 (7.7%) for `llm-dev`. So the +3.70 floors mixes two things: how good
+the chosen moves are, and how often a random move replaces them.
+
+**Design.** `direct` with 7.7% of its answers thrown away at random (`policy.drop_rate`). The usual
+fallback then plays a random legal move. Everything else is as in `llm-dev-direct`. At that run's
+length of about 163 choices per game, this is about 12 random moves per game.
+
+**What each outcome would mean**
+
+- Floor stays near 12: random moves cost little, so reasoning first leads to worse moves.
+- Floor falls to about 8.6: the unusable answers are enough to explain the gap.
+- In between: both contribute. `direct` minus this run is the cost of the random moves; this run
+  minus `llm-dev` is the gap that remains at an equal fallback rate.
+
+**Prediction:** in between, a loss of 1 to 2 floors. A guess, not derived from data. With 50 seeds
+an effect of that size may not reach significance.
+
+**Known mismatch.** The drops are uniform; the real failures aren't quite. In `llm-dev` battles fail
+at 7.7%, but map choices at 15.5% (25 of 161), and a failure is more likely right after another
+(12.8%). Real failures may also fall on harder decisions, which this can't imitate.
+
 ## Limits to state in the paper
 
 - **The score includes random moves.** 7.7% of the LLM's choices were random fallbacks.

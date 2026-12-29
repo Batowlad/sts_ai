@@ -20,7 +20,16 @@ _REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
 def make_policy(cfg):
-    """(policy, what identifies it beyond the config) for `cfg.policy.kind`."""
+    """(policy, what identifies it beyond the config) for the `policy` section."""
+    policy, identity = _base_policy(cfg)
+    if cfg.policy.drop_rate > 0:
+        from agent.drop_answers import DropAnswers
+
+        policy = DropAnswers(policy, cfg.policy.drop_rate, cfg.policy.seed)
+    return policy, identity
+
+
+def _base_policy(cfg):
     if cfg.policy.kind == "random":
         from agent.random_policy import RandomPolicy
 
@@ -49,7 +58,8 @@ def resolve_config(args):
                                 ("eval", "concurrency", args.concurrency),
                                 ("policy", "kind", args.policy),
                                 ("policy", "seed", args.policy_seed),
-                                ("policy", "system_prompt", args.prompt)):
+                                ("policy", "system_prompt", args.prompt),
+                                ("policy", "drop_rate", args.drop_rate)):
         if value is not None:
             raw[section][key] = value
     return RunConfig.model_validate(raw)
@@ -67,6 +77,8 @@ def main(argv=None) -> None:
     parser.add_argument("--policy", default=None, help="overrides policy.kind")
     parser.add_argument("--prompt", default=None, help="overrides policy.system_prompt "
                         "(agent/prompts.py)")
+    parser.add_argument("--drop-rate", type=float, default=None, help="overrides "
+                        "policy.drop_rate: share of answers replaced by random moves")
     parser.add_argument("--policy-seed", type=int, default=None, help="overrides policy.seed")
     args = parser.parse_args(argv)
     if args.limit is not None and args.limit < 1:
