@@ -292,6 +292,36 @@ Largest of the four p-values, after correction: 0.00025.
   had exhausted all its attacks and blocked a 6 HP Blue Slaver for 491 turns. A real stalemate, not
   an engine fault, so it stays in.
 
+## 2026-12-29: the engine's search bot on the dev seeds, an upper reference
+
+`sts.Agent` through `eval/search_agent.py`, commit `a210e36`, engine `22aafe9`, boss multiplier 3.
+All 50 games finished in both runs. No LLM involved, CPU only, 6 games at once.
+
+| | `llm-dev-direct` | `search-dev-1k` | `search-dev` |
+|---|---|---|---|
+| Simulations per search | | 1,000 | 50,000 (engine default) |
+| Floor, mean | 12.30 [10.70, 13.94] | 25.46 [22.56, 28.68] | 33.96 [30.72, 37.18] |
+| Floor, median | 13 | 24 | 33 |
+| Difference from `direct` | | +13.16 [+10.10, +16.34] | +21.66 [+18.04, +25.16] |
+| Reached floor 16 | 19 | 44 | 50 |
+| Act 1 clears | 8, 16% | 33, 66% [52%, 78%] | 42, 84% [71%, 92%] |
+| Wins | 0 | 1, 2% [0.4%, 10.5%] | 3, 6% [2.1%, 16.2%] |
+| Time per game, median | | 1 s | 35 s |
+
+Both differences p < 0.001. More search helps: +8.50 floors [+5.44, +11.78], p < 0.001.
+
+- **Not a fair opponent.** It searches exact copies of the fight, random number generators included,
+  so it knows the draw order and every coming shuffle, enemy move and random effect
+  (`BattleScumSearcher2.cpp`). Never quote its score without saying this.
+- **It is only strong in fights.** Outside them it uses fixed rules, and it picks its path on the map
+  at random (`stepOutOfCombatPolicy`), often shop and rest site actions too. So the gap to the LLM
+  comes from fighting, in spite of random paths.
+- **There is a lot of room above the LLM** in the same game and on the same seeds.
+- How much of its strength comes from the hidden information is unknown.
+
+**For SFT:** the bot's fights could teach the LLM, but its map choices shouldn't. Its moves may
+depend on information the LLM never sees. It also doesn't report its moves to Python yet.
+
 ## Limits to state in the paper
 
 - **The score includes random moves.** 7.8% of the reasoning run's choices were random fallbacks.
@@ -326,5 +356,4 @@ Check out the commit named in the entry first: the defaults in `configs/default.
 
 ## Still to run
 
-- The engine's own search bot on the dev seeds, as an upper reference (`eval/search_agent.py`).
 - The 300 test seeds after SFT and after GRPO, with `baseline-v1` settings and new weights.

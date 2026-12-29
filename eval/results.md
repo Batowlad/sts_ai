@@ -27,6 +27,15 @@ Setup `baseline-v1` (`configs/frozen/`), Qwen2.5-1.5B-Instruct untrained, commit
 **These are the numbers to beat after SFT and GRPO.** One `direct` game was cut off at 2000 steps and
 counts at floor 5. Details and caveats: `results/NOTES.md`.
 
+## Upper reference: the engine's search bot (50 dev seeds, 2026-12-29)
+
+| Run | Simulations | Floor, mean | Act 1 clears | Wins |
+|---|---|---|---|---|
+| `search-dev-1k` | 1,000 | 25.46 [22.56, 28.68] | 33 | 1 |
+| `search-dev` | 50,000 | 33.96 [30.72, 37.18] | 42 | 3 |
+
+**It cheats:** in fights it knows the draw order and all coming random events. Not a fair opponent.
+
 ## Baselines on the dev seeds (50 games each, 2026-12-27)
 
 Ironclad, ascension 0, commit `75466d5`, engine `22aafe9`. No game hung, crashed or was cut off.

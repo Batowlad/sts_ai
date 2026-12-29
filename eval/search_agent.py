@@ -4,9 +4,11 @@
     python -m eval.search_agent --name search-dev
     python -m eval.compare results/llm-dev results/search-dev
 
-`sts.Agent` searches every fight and plays the rest by simple hand-written rules. It searches
-copies of the real fight and then replays the best line it found, so it acts on things a
-player can't see, like the draw order. Say so wherever its score is quoted.
+`sts.Agent` searches every fight and plays the rest by simple hand-written rules, or at random
+(always on the map). It searches exact copies of the real fight, random number generators
+included, and then replays the best line it found. So it knows what a player can't: the draw
+order, but also every coming shuffle, enemy move and random effect. Say so wherever its score
+is quoted.
 
 The run directory has the same format as any other run, so it resumes and compares the same
 way. Differences: the bot doesn't report its moves, so steps are 0 and steps.jsonl is empty,
