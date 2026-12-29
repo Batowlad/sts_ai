@@ -3,6 +3,30 @@
 Numbers of record. The runs themselves are in `results/<name>/`, which git ignores; each one's
 `config.yaml` and `meta.json` say exactly what produced it. Intervals are 95%.
 
+## Baseline of record: 300 test seeds (2026-12-29)
+
+Setup `baseline-v1` (`configs/frozen/`), Qwen2.5-1.5B-Instruct untrained, commit `a366e60`.
+`llm-test-direct-drop` is a control: `direct` with 7.7% of its answers replaced by random moves.
+
+| | `random-test` | `llm-test` (reasoning) | `llm-test-direct-drop` | `llm-test-direct` |
+|---|---|---|---|---|
+| Floor, mean | 3.58 [3.32, 3.86] | 9.50 [8.99, 10.03] | 10.67 [10.15, 11.21] | **11.67 [11.13, 12.23]** |
+| Floor, median | 3 | 8 | 10 | 12 |
+| Reached floor 16 | 0 | 60 | 89 | 107 |
+| Act 1 clears | 0 [0%, 1.3%] | 5, 1.7% [0.7%, 3.8%] | 12, 4.0% [2.3%, 6.9%] | 18, 6.0% [3.8%, 9.3%] |
+| Wins | 0 [0%, 1.3%] | 0 [0%, 1.3%] | 0 [0%, 1.3%] | 0 [0%, 1.3%] |
+| Random fallbacks, of choices | 0 | 7.8% (2615 of 33531) | 7.6% (3029 of 39628) | 0.1% (30 of 45413) |
+
+| Planned comparison | Floors | Holm p | Better / tied / worse |
+|---|---|---|---|
+| 1. reasoning minus random | **+5.92 [+5.36, +6.50]** | < 0.001 | 258 / 21 / 21 |
+| 2. `direct` minus reasoning | **+2.17 [+1.53, +2.83]** | < 0.001 | 169 / 58 / 73 |
+| 3. drop minus `direct`: cost of the random moves | **-1.00 [-1.43, -0.56]** | < 0.001 | 46 / 139 / 115 |
+| 4. drop minus reasoning: gap at a similar fallback rate | **+1.17 [+0.57, +1.80]** | < 0.001 | 146 / 69 / 85 |
+
+**These are the numbers to beat after SFT and GRPO.** One `direct` game was cut off at 2000 steps and
+counts at floor 5. Details and caveats: `results/NOTES.md`.
+
 ## Baselines on the dev seeds (50 games each, 2026-12-27)
 
 Ironclad, ascension 0, commit `75466d5`, engine `22aafe9`. No game hung, crashed or was cut off.

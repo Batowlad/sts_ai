@@ -18,7 +18,7 @@ do SFT and then GRPO improve it? Everything so far is the "before" side: no trai
 |---|---|
 | Game | Slay the Spire, Ironclad, ascension 0, up to the act 3 boss |
 | Engine | `sts_lightspeed` (C++ reimplementation, own fork), commit `22aafe9` |
-| Seeds | 50 dev seeds, `configs/seeds/dev.txt`. 300 separate test seeds are still unplayed |
+| Seeds | 50 dev seeds, `configs/seeds/dev.txt`. 300 separate test seeds, played once on 2026-12-29 with `baseline-v1` |
 | Seed draw | one random sample split in two, all >= 1,000,000 (`eval/seeds.py`) |
 | Input | text state plus the list of legal actions, each with a key. The draw pile's order is hidden |
 | Output | free-text reasoning, then `{"action": "<key>"}` |
@@ -238,13 +238,67 @@ at 7.7%, but map choices at 15.5% (25 of 161), and a failure is more likely righ
 The four p-values get a Holm correction. Act 1 clears, wins and causes of death are secondary.
 The drop rate stays 7.7%, even if `llm-test` turns out to have a slightly different fallback rate.
 
+## 2026-12-29: baseline of record, 300 test seeds
+
+Setup `baseline-v1`, commit `a366e60`, clean checkout, one session per run, no resumes. Wall time
+with model loading: 46 minutes for `direct`, 39 for the control, 174 for reasoning.
+
+| | `random-test` | `llm-test` (reasoning) | `llm-test-direct-drop` | `llm-test-direct` |
+|---|---|---|---|---|
+| Floor, mean | 3.58 [3.32, 3.86] | 9.50 [8.99, 10.03] | 10.67 [10.15, 11.21] | **11.67 [11.13, 12.23]** |
+| Floor, median | 3 | 8 | 10 | 12 |
+| Reached floor 16 | 0 | 60 | 89 | 107 |
+| Act 1 clears | 0 [0%, 1.3%] | 5, 1.7% [0.7%, 3.8%] | 12, 4.0% [2.3%, 6.9%] | 18, 6.0% [3.8%, 9.3%] |
+| Wins | 0 [0%, 1.3%] | 0 [0%, 1.3%] | 0 [0%, 1.3%] | 0 [0%, 1.3%] |
+| Random fallbacks, of choices | 0 | 7.8% (2615 of 33531) | 7.6% (3029 of 39628) | 0.1% (30 of 45413) |
+
+| Planned comparison | Floors | Holm p | Better / tied / worse |
+|---|---|---|---|
+| 1. reasoning minus random | **+5.92 [+5.36, +6.50]** | < 0.001 | 258 / 21 / 21 |
+| 2. `direct` minus reasoning | **+2.17 [+1.53, +2.83]** | < 0.001 | 169 / 58 / 73 |
+| 3. drop minus `direct`: cost of the random moves | **-1.00 [-1.43, -0.56]** | < 0.001 | 46 / 139 / 115 |
+| 4. drop minus reasoning: gap at a similar fallback rate | **+1.17 [+0.57, +1.80]** | < 0.001 | 146 / 69 / 85 |
+
+Largest of the four p-values, after correction: 0.00025.
+
+- **The untrained model clearly beats random play**, with either prompt.
+- **Answer only beats reasoning first by 2.17 floors.** The dev estimate was 3.70; `direct` had been
+  picked on those seeds, which is why the headline number comes from here.
+- **The lead has two parts of about the same size.** Random moves cost `direct` 1.00 floors, and
+  1.17 are left at a similar fallback rate. This corrects the dev control, which put two thirds on
+  the random moves (2.48 of 3.70) and couldn't tell the rest from zero. Its interval for the cost,
+  [1.58, 3.64], doesn't contain 1.00. Trust the 300 seeds, and don't pool the two.
+- **So there is now evidence that the reasoning itself leads to worse moves**, not only to unusable
+  answers. The control is imperfect: it drops answers evenly, while the reasoning run fails on 14.9%
+  of map choices (166 of 1113) and 7.5% of battle choices. The control lost 7.2% of map choices. Real
+  failures may also fall on harder decisions. This holds for this model, prompt and sampling only.
+- Act 1 clears (secondary, uncorrected): `direct` 18 vs reasoning 5, p = 0.011. Drop vs reasoning,
+  p = 0.14, and drop vs `direct`, p = 0.29, are not significant.
+
+**Where the games end**
+
+| | random | reasoning | drop | `direct` |
+|---|---|---|---|---|
+| Act 1 elite | 25 | 120 | 118 | 112 |
+| Other act 1 battle | 274 | 117 | 90 | 76 |
+| Act 1 boss | 0 | 55 | 77 | 89 |
+| Act 1 event | 1 | 3 | 3 | 5 |
+| Act 2 | 0 | 5 | 12 | 18 |
+
+- Elites end 37 to 40% of all LLM games whatever the prompt. `direct` mostly loses fewer normal
+  fights and so meets the boss more often; it wins 18 of its 107 boss fights.
+- Unusable reasoning answers: 1582 were cut off at max_tokens, 1033 ended by themselves.
+- **One game was cut off at 2000 steps** (`direct`, seed 335975619, counted at floor 5). The model
+  had exhausted all its attacks and blocked a 6 HP Blue Slaver for 491 turns. A real stalemate, not
+  an engine fault, so it stays in.
+
 ## Limits to state in the paper
 
-- **The score includes random moves.** 7.7% of the LLM's choices were random fallbacks.
-- **One model, one prompt, one sampling seed.** The intervals cover luck between seeds, not
+- **The score includes random moves.** 7.8% of the reasoning run's choices were random fallbacks.
+- **One model, one sampling seed, one drop pattern.** The intervals cover luck between seeds, not
   between repeated runs of the LLM.
-- **Dev seeds.** Prompts will be chosen on these, which biases later dev numbers upwards. The
-  headline numbers must come from the 300 test seeds, played once after the setup is frozen.
+- **Dev seeds.** Prompts were chosen on these, which biases dev numbers upwards. Headline numbers
+  come from the 300 test seeds. Those will be reused after training, so never tune on them.
 - **The simulator isn't the real game.** Known differences are marked `[engine: ...]` in prompts.
 - **Not exactly repeatable.** vLLM's results shift slightly with batching, so a rerun of the LLM
   should match statistically, not move for move. The random runs do repeat exactly.
@@ -272,6 +326,5 @@ Check out the commit named in the entry first: the defaults in `configs/default.
 
 ## Still to run
 
-- Prompt comparisons on the dev seeds. Log every variant tried, including the ones that fail.
-- The frozen setup on the 300 test seeds, for random and the untrained LLM.
-- The same after SFT and after GRPO.
+- The engine's own search bot on the dev seeds, as an upper reference (`eval/search_agent.py`).
+- The 300 test seeds after SFT and after GRPO, with `baseline-v1` settings and new weights.
