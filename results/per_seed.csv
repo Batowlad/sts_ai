@@ -304,3 +304,53 @@ llm-dev-direct,897942063,finished,PLAYER_LOSS,14,1,0,80,224,53,0,242983,2239,BAT
 llm-dev-direct,900358826,finished,PLAYER_LOSS,22,2,0,80,440,91,2,540746,4536,BATTLE,Chosen+Chosen
 llm-dev-direct,954576660,finished,PLAYER_LOSS,20,2,0,87,339,87,0,380525,3314,BATTLE,Shelled Parasite+Fungi Beast+Shelled Parasite+Fungi Beast
 llm-dev-direct,999898052,finished,PLAYER_LOSS,10,1,0,87,136,37,0,142899,1288,BATTLE,Sneaky Gremlin+Fat Gremlin+Mad Gremlin+Sneaky Gremlin+Fat Gremlin+Mad Gremlin
+llm-dev-v2,3965778,finished,PLAYER_LOSS,16,1,0,80,215,51,18,289065,20571,BATTLE,Hexaghost+Hexaghost
+llm-dev-v2,14259214,finished,PLAYER_LOSS,1,1,0,80,25,5,0,33198,1335,BATTLE,Cultist+Cultist
+llm-dev-v2,38388427,finished,PLAYER_LOSS,6,1,0,80,89,22,3,110823,6514,BATTLE,Gremlin Nob+Gremlin Nob
+llm-dev-v2,68937089,finished,PLAYER_LOSS,6,1,0,80,122,29,3,155522,8052,BATTLE,Lagavulin+Lagavulin
+llm-dev-v2,222592634,finished,PLAYER_LOSS,11,1,0,86,180,45,19,230728,16541,BATTLE,Gremlin Nob+Gremlin Nob
+llm-dev-v2,223672452,finished,PLAYER_LOSS,6,1,0,80,112,27,8,146371,10077,BATTLE,Sentry+Sentry+Sentry+Sentry
+llm-dev-v2,233293621,finished,PLAYER_LOSS,6,1,0,80,88,17,4,118838,6227,BATTLE,Lagavulin+Lagavulin
+llm-dev-v2,253271383,finished,PLAYER_LOSS,7,1,0,80,138,35,6,172452,10034,BATTLE,Lagavulin+Lagavulin
+llm-dev-v2,255367713,finished,PLAYER_LOSS,6,1,0,80,96,18,7,132236,9476,BATTLE,Red Louse+Red Louse+Red Louse+Red Louse+Red Louse+Red Louse
+llm-dev-v2,311606417,finished,PLAYER_LOSS,6,1,0,80,80,20,4,100687,5497,BATTLE,Sentry+Sentry+Sentry+Sentry
+llm-dev-v2,315811090,finished,PLAYER_LOSS,6,1,0,80,95,19,6,128886,7457,BATTLE,Sentry+Sentry+Sentry+Sentry+Sentry+Sentry
+llm-dev-v2,323859178,finished,PLAYER_LOSS,4,1,0,80,90,17,6,122574,8400,BATTLE,Spike Slime M+Blue Slaver+Spike Slime M+Blue Slaver
+llm-dev-v2,344031315,finished,PLAYER_LOSS,13,1,0,80,154,37,7,195634,9936,BATTLE,Red Louse+Red Louse+Red Louse+Red Louse+Red Louse+Red Louse
+llm-dev-v2,345906027,finished,PLAYER_LOSS,6,1,0,80,86,17,5,117149,6739,BATTLE,Gremlin Nob+Gremlin Nob
+llm-dev-v2,398332031,finished,PLAYER_LOSS,6,1,0,80,84,19,4,113533,6549,BATTLE,Sneaky Gremlin+Mad Gremlin+Sneaky Gremlin+Mad Gremlin
+llm-dev-v2,412936100,finished,PLAYER_LOSS,6,1,0,80,93,22,4,122419,6037,BATTLE,Lagavulin+Lagavulin
+llm-dev-v2,414047549,finished,PLAYER_LOSS,7,1,0,72,74,18,3,94497,5510,BATTLE,Gremlin Nob+Gremlin Nob
+llm-dev-v2,415104623,finished,PLAYER_LOSS,6,1,0,88,125,26,3,166233,9962,BATTLE,Sentry+Sentry+Sentry+Sentry
+llm-dev-v2,429958269,finished,PLAYER_LOSS,12,1,0,80,147,35,9,194019,11339,BATTLE,Sentry+Sentry
+llm-dev-v2,442559277,finished,PLAYER_LOSS,7,1,0,80,111,18,14,156051,10745,BATTLE,Lagavulin+Lagavulin
+llm-dev-v2,446544517,finished,PLAYER_LOSS,11,1,0,80,143,32,5,190561,10711,BATTLE,Jaw Worm+Acid Slime M+Jaw Worm+Acid Slime M
+llm-dev-v2,454940716,finished,PLAYER_LOSS,7,1,0,80,70,16,6,91016,7003,BATTLE,Gremlin Nob+Gremlin Nob
+llm-dev-v2,455561820,finished,PLAYER_LOSS,12,1,0,80,173,44,7,223190,13734,BATTLE,Sentry+Sentry+Sentry+Sentry+Sentry+Sentry
+llm-dev-v2,488771511,finished,PLAYER_LOSS,11,1,0,80,183,35,10,254097,15415,BATTLE,Gremlin Nob+Gremlin Nob
+llm-dev-v2,514299271,finished,PLAYER_LOSS,4,1,0,80,62,9,11,90591,7700,BATTLE,Fat Gremlin+Gremlin Wizard+Mad Gremlin+Fat Gremlin+Fat Gremlin+Gremlin Wizard+Mad Gremlin+Fat Gremlin
+llm-dev-v2,533825341,finished,PLAYER_LOSS,10,1,0,80,162,37,9,213028,14005,BATTLE,Spike Slime M+Cultist+Spike Slime M+Cultist
+llm-dev-v2,535061335,finished,PLAYER_LOSS,8,1,0,80,144,30,14,194655,15825,BATTLE,Lagavulin+Lagavulin
+llm-dev-v2,537910163,finished,PLAYER_LOSS,16,1,0,80,177,38,11,254629,15115,BATTLE,The Guardian+The Guardian
+llm-dev-v2,538103266,finished,PLAYER_LOSS,7,1,0,80,102,21,7,137239,7690,BATTLE,Green Louse+Green Louse+Green Louse+Green Louse
+llm-dev-v2,559289927,finished,PLAYER_LOSS,8,1,0,80,107,24,6,141205,8053,BATTLE,Gremlin Nob+Gremlin Nob
+llm-dev-v2,563969847,finished,PLAYER_LOSS,12,1,0,80,197,47,9,258917,15521,BATTLE,Lagavulin+Lagavulin
+llm-dev-v2,564764821,finished,PLAYER_LOSS,13,1,0,80,155,37,11,210038,12962,BATTLE,Blue Slaver+Blue Slaver
+llm-dev-v2,584615279,finished,PLAYER_LOSS,6,1,0,80,118,25,4,154372,8232,BATTLE,Lagavulin+Lagavulin
+llm-dev-v2,626379211,finished,PLAYER_LOSS,1,1,0,80,25,5,0,32521,1489,BATTLE,Cultist+Cultist
+llm-dev-v2,630722569,finished,PLAYER_LOSS,7,1,0,80,135,29,4,182093,9050,BATTLE,Spike Slime S+Spike Slime S+Acid Slime S+Acid Slime S+Spike Slime S+Spike Slime S+Acid Slime S+Acid Slime S
+llm-dev-v2,642943665,finished,PLAYER_LOSS,7,1,0,80,126,26,8,169524,11354,BATTLE,Sentry+Sentry+Sentry+Sentry
+llm-dev-v2,655398029,finished,PLAYER_LOSS,6,1,0,80,91,22,5,118469,7818,BATTLE,Sentry+Sentry+Sentry+Sentry
+llm-dev-v2,670810183,finished,PLAYER_LOSS,1,1,0,80,26,5,0,34296,1502,BATTLE,Cultist+Cultist
+llm-dev-v2,671173620,finished,PLAYER_LOSS,5,1,0,80,102,23,3,136797,7538,BATTLE,Spike Slime S+Spike Slime S
+llm-dev-v2,755775895,finished,PLAYER_LOSS,3,1,0,80,40,8,1,52401,2386,BATTLE,Cultist+Cultist
+llm-dev-v2,777021410,finished,PLAYER_LOSS,5,1,0,80,106,25,8,136827,8828,BATTLE,Red Louse+Red Louse+Red Louse+Red Louse
+llm-dev-v2,794022399,finished,PLAYER_LOSS,14,1,0,80,209,38,17,297844,19524,BATTLE,Sentry+Sentry+Sentry+Sentry
+llm-dev-v2,800111737,finished,PLAYER_LOSS,4,1,0,80,87,21,1,110228,5814,BATTLE,Mad Gremlin+Mad Gremlin+Fat Gremlin+Gremlin Wizard+Mad Gremlin+Mad Gremlin+Fat Gremlin+Gremlin Wizard
+llm-dev-v2,830195885,finished,PLAYER_LOSS,7,1,0,80,71,20,1,89285,4764,BATTLE,Fungi Beast+Fungi Beast
+llm-dev-v2,865437704,finished,PLAYER_LOSS,11,1,0,80,166,37,16,222717,13714,BATTLE,Shield Gremlin+Gremlin Wizard+Mad Gremlin+Shield Gremlin+Gremlin Wizard+Mad Gremlin
+llm-dev-v2,890631687,finished,PLAYER_LOSS,16,1,0,85,187,39,11,258194,13924,BATTLE,The Guardian+The Guardian
+llm-dev-v2,897942063,finished,PLAYER_LOSS,16,1,0,80,278,50,14,399790,22677,BATTLE,Hexaghost+Hexaghost
+llm-dev-v2,900358826,finished,PLAYER_LOSS,6,1,0,80,178,37,10,238783,14064,BATTLE,Gremlin Nob+Gremlin Nob
+llm-dev-v2,954576660,finished,PLAYER_LOSS,13,1,0,87,153,35,8,211068,10993,BATTLE,Spike Slime L+Spike Slime L
+llm-dev-v2,999898052,finished,PLAYER_LOSS,7,1,0,80,82,18,6,109020,6031,BATTLE,Lagavulin+Lagavulin

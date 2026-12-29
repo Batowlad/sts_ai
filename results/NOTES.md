@@ -142,6 +142,17 @@ bot script).
   moves in `direct`, 250 of 572 in `llm-dev`.
 - 24 of the unusable `strategy` answers are the literal placeholder `<key>`.
 
+### Same comparison, `llm-dev-v2` (prompt `no_strategy_v2`, commit `07d18ec`)
+
+Mean floor 7.96 [6.92, 9.06], median 7. Against `llm-dev`: -0.64 [-2.08, +0.78], p = 0.35; better /
+tied / worse 17 / 8 / 25. Reached floor 16 in 4 games, no act 1 clears, 27 minutes of play.
+**No measurable effect.** Unusable answers stayed at 7.5% (228 cut off, 122 illegal of 4729 choices),
+although the offline screen had suggested fewer: a screen on saved states doesn't predict games well.
+
+`direct` also beats v2: +4.34 [+2.74, +5.82], p < 0.001. So `direct` beat the reasoning prompt it was
+derived from and its shorter version, and neither tips nor shorter reasoning helped. Three variants
+were tried against `llm-dev` in games; the `direct` result holds after correcting for that.
+
 ## Limits to state in the paper
 
 - **The score includes random moves.** 7.7% of the LLM's choices were random fallbacks.

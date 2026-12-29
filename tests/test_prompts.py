@@ -16,7 +16,12 @@ from configs.config import PolicyConfig, RunConfig
 from env.action_parser import parse_decision
 
 # Prompts with results on record (results/NOTES.md). Changing one orphans its results.
-EVALUATED = {"no_strategy": "d90375c5f1d7"}
+EVALUATED = {
+    "strategy": "b69a6188d57a",
+    "no_strategy": "d90375c5f1d7",
+    "no_strategy_v2": "e237424c6344",
+    "direct": "841776244f51",
+}
 
 
 def test_config_knows_every_prompt():
