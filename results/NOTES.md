@@ -511,6 +511,56 @@ Largest of the four p-values, after correction: 0.00062.
 export script matched the name in both the enemy list and the status section. Corrected in all 2,482
 affected rows; no other column changed. No reported number used the doubled names.
 
+## 2026-12-30: recording SFT examples, a 20-game pilot
+
+`training/record_sft.py`, commit `f8cc24d`, engine `83edd52` (adds `Agent.step` and `Agent.seed`; 8 of 8
+replayed `search-dev-fair-1k` games were identical). The fair bot (1,000 simulations per move, 3,000 for
+bosses, 10 worlds) plays, and each fight decision is saved as the `baseline-v2` `direct` prompt plus the
+bot's move. Training seeds only (below 1,000,000): the pilot is 100000 to 100019, in `data/sft/pilot`,
+not in git. `git_dirty` is true only because of a comment in the Dockerfile.
+
+| Pilot | |
+|---|---|
+| Examples | 3,640 from 20 games, no two prompts the same, mean floor 20.9 |
+| Act 1 / act 2 | 66% / 34% |
+| Normal / elite / boss / event fights | 67% / 16% / 16% / 0.5% |
+| Moves | 89% play a card (Strike 26%, Defend 17%, Bash 6%), 5.7% end turn, 3% potion |
+| Tokens, prompt and answer together | median 1,528, 95% under 1,771, max 2,043. The answer is 14 (max 19) |
+
+**How clear the bot's choices are.** 100 points are 1 HP left at the end of a won fight.
+
+| Best move compared with the second best | Share |
+|---|---|
+| Less than 0.25 HP better | 20% |
+| 0.25 to 1 HP | 21% |
+| 1 to 3 HP | 23% |
+| 3 HP or more | 20% |
+| Best score below 1,000: the bot wins in few or none of the worlds | 15% |
+
+- **At least 41% of the labels are near-ties,** where the bot's pick is partly search noise. One example
+  ends the turn with 1 energy and three Strikes in hand, for 0.4 HP. The scores are saved, so this can be
+  filtered later without recording again. Keeping only 1 HP or more leaves 1,583 examples (43%).
+- In hopeless fights the scores are on another scale (damage dealt, not HP), so they need their own rule.
+
+**A limit of the action keys:** Strike and Strike+ in one hand share the key `play_card:STRIKE_RED->0`,
+which plays whichever comes first. Every LLM run has this limit. The recorder scores what a key really
+plays; the bot's top move had no key of its own in 0.8% of decisions (28 of 3,640).
+
+**Does the recorder play as well as the engine's own loop?** A first check on the 50 dev seeds gave 20.50
+against 23.74 (-3.24 [-6.18, -0.32], p = 0.03). So both were played on 100 training seeds, 600000 to
+600099, with and without a per-game seed for the bot's random choices outside fights:
+
+| Mean floor | Engine | Recorder | Difference |
+|---|---|---|---|
+| Path not seeded | 22.22 | 21.75 | -0.47 +- 1.31, p = 0.54 |
+| Path seeded (used for recording) | 23.81 | 22.64 | -1.17 +- 1.38, p = 0.09 |
+
+- **No sign of a serious fault.** The dev gap was probably mostly chance. A small loss of up to about
+  2.5 floors can't be ruled out; the shared keys would be one reason for it.
+- Without `Agent.seed`, every game used the same random numbers outside fights. That also applies to
+  the search runs on the dev seeds above.
+- The dev games were only used for this check. None are saved as examples.
+
 ## Limits to state in the paper
 
 - **The `baseline-v1` prompt leaks part of the draw order.** Fixed in `baseline-v2`. The dev runs that
