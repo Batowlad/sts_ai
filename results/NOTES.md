@@ -561,6 +561,36 @@ against 23.74 (-3.24 [-6.18, -0.32], p = 0.03). So both were played on 100 train
   the search runs on the dev seeds above.
 - The dev games were only used for this check. None are saved as examples.
 
+## 2026-12-30: the full SFT recording, 1,000 games
+
+`python -m training.record_sft --name full --games 1000 --first-seed 200000 --jobs 5`, commit `fe17f7d`,
+engine `83edd52`, same settings as the pilot. Seeds 200000 to 200999, one session, all games finished.
+358 MB in `data/sft/full`, not in git. `git_dirty` again only because of the Dockerfile comment.
+
+| | |
+|---|---|
+| Examples | 193,373 (30 to 846 per game) |
+| Bot's floor, mean and median | 22.22 and 22; 539 act 1 clears, 4 wins |
+| Act 1 / 2 / 3 | 64.7% / 32.6% / 2.7% |
+| Normal / boss / elite / event fights | 67.0% / 17.6% / 14.8% / 0.5% |
+| Moves | Strike 23.7%, Defend 15.8%, Bash 6.3%, other cards 41.5%, end turn 6.2%, potions 3.0% |
+| Best move without its own key | 0.8% |
+| Tokens, prompt and answer | median about 1,560, max 2,576 (all long prompts, a sample of the rest) |
+
+| Best move compared with the second best | Examples | Share |
+|---|---|---|
+| Less than 0.25 HP better | 38,334 | 19.8% |
+| 0.25 to 1 HP | 42,155 | 21.8% |
+| 1 to 3 HP | 44,945 | 23.2% |
+| 3 HP or more | 38,415 | 19.9% |
+| Best score below 1,000 (mostly losing) | 29,524 | 15.3% |
+
+- Checked for every example: the answer is the top-scored key and is offered in its own prompt. No seed
+  is a dev or test seed. 26 prompts are repeats, 6 of them with a different answer.
+- Keeping gaps of 1 HP or more leaves 83,360 examples with almost the same mix of moves and acts, but
+  fewer boss examples (11.0% instead of 17.6%), because many of those are in the losing group.
+- Games that go further give more examples, so good runs count for more than bad ones.
+
 ## Limits to state in the paper
 
 - **The `baseline-v1` prompt leaks part of the draw order.** Fixed in `baseline-v2`. The dev runs that
