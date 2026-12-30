@@ -412,12 +412,42 @@ Measured on 120 random games, 4,416 fight states with at least two card types le
 - **Effect on the results: unknown.** The untrained model isn't told about the pattern, so it seems
   unlikely to use it, but that wasn't tested. The random and search runs don't read the prompt.
 - **After training it matters more:** GRPO in particular could learn to exploit it.
-- Not fixed yet. A fix changes the state text, so it means `baseline-v2` and new LLM runs.
+- Not fixed when this was written; see `baseline-v2` below.
 - The discard pile has the same ordering, but its order is visible to a player anyway.
+
+## Frozen setup `baseline-v2` and its plan
+
+**Written before any v2 run on the test seeds.** Git tag `baseline-v2`, configs in
+`configs/frozen_v2/`. Replaces `baseline-v1` as the setup to compare trained models with. The v1
+results stay on record.
+
+**What changed: only the text the model reads.** All settings equal v1 (tested).
+
+- The draw pile's contents are listed alphabetically.
+- A second, rare leak of the same kind: Secret Weapon and Secret Technique listed the cards to pick
+  from in pile order. Now alphabetical too. It came up in 1 decision of the 900 v1 LLM games.
+- Tests: redrawing everything hidden leaves the whole prompt, options included, unchanged. And the
+  state text of 10 random games is now pinned by hash, which the v1 freeze lacked.
+- Replaying the 300 `random-test` games gave the same games, and prompts that differ only in the
+  order within that one line. So `random-test` doesn't need a new run.
+- Same model revision and Docker image as v1 (its engine is `22aafe9`; `meta.json` will say
+  `312dbe4`, which it reads from the checkout). The rules are identical.
+
+**Runs on the 300 test seeds:** `llm-test-direct-v2`, `llm-test-direct-drop-v2`, `llm-test-v2`.
+
+**Comparisons:** the same four as for v1, again with a Holm correction, using `random-test`. These
+are the new numbers of record, whatever comes out.
+
+**Secondary:** each run against its v1 version, to see whether the leak mattered. Expected: no
+measurable difference, because the untrained model isn't told about the pattern.
+
+**To disclose:** the test seeds are played a second time. The change fixes an error and was not
+chosen by its score: no LLM game had been played with the new text when this was written.
 
 ## Limits to state in the paper
 
-- **The `baseline-v1` prompt leaks part of the draw order** (see the entry above).
+- **The `baseline-v1` prompt leaks part of the draw order.** Fixed in `baseline-v2`. The dev runs that
+  the prompt was chosen on had the leak too.
 - **The score includes random moves.** 7.8% of the reasoning run's choices were random fallbacks.
 - **One model, one sampling seed, one drop pattern.** The intervals cover luck between seeds, not
   between repeated runs of the LLM.

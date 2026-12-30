@@ -306,13 +306,22 @@ def _game_option(index: int, a, gi) -> ActionOption:
     return ActionOption(kind=ActionKind.UNKNOWN, **common)
 
 
+_DRAW_PILE_SELECTS = (sts.CardSelectTask.SECRET_TECHNIQUE, sts.CardSelectTask.SECRET_WEAPON,
+                      sts.CardSelectTask.SEEK)
+
+
 def build_action_options(gi) -> tuple[ActionOption, ...]:
     """Every legal choice right now, numbered by position - the index `step()` takes."""
     if gi.gc.screen_state == sts.ScreenState.BATTLE:
         if not gi.bc_initiated:
             return ()
         actions = sts.get_legal_actions(gi.bc)
-        return tuple(_combat_option(i, a, gi.bc) for i, a in enumerate(actions))
+        options = [_combat_option(i, a, gi.bc) for i, a in enumerate(actions)]
+        if (gi.bc.input_state == sts.InputState.CARD_SELECT
+                and gi.bc.card_select_info.task in _DRAW_PILE_SELECTS):
+            # Enumerated in pile order, which is hidden. Each option keeps its engine index.
+            options.sort(key=lambda o: o.label)
+        return tuple(options)
 
     actions = sts.GameAction.get_all_actions_in_state(gi.gc)
     return tuple(_game_option(i, a, gi) for i, a in enumerate(actions))

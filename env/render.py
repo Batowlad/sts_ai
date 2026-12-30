@@ -64,7 +64,8 @@ def _combat_section(combat, reveal_draw_pile: bool, describe_hand: bool) -> list
             out.append(f"Draw pile (order): {', '.join(c.name for c in combat.draw_pile)}")
         else:
             # Contents without order: what a player can work out by counting, no more.
-            out.append(f"Draw pile contents: {_counted(c.name for c in combat.draw_pile)}")
+            # Sorted, because _counted keeps first-seen order, which hints at the next draw.
+            out.append(f"Draw pile contents: {_counted(sorted(c.name for c in combat.draw_pile))}")
     if combat.discard_pile:
         out.append(f"Discard pile: {_counted(c.name for c in combat.discard_pile)}")
 

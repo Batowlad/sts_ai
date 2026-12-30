@@ -45,13 +45,12 @@ def test_fair_search_cannot_see_hidden_information():
 
 
 def _visible(gi):
-    """The prompt without the draw pile line, which lists the cards in pile order: a known leak
-    in the baseline-v1 prompt (results/NOTES.md). The test compares the pile's cards itself."""
-    return [line for line in render(gi.observe()).splitlines()
-            if not line.startswith("Draw pile contents: ")]
+    """Everything the LLM reads."""
+    return render(gi.observe()) + "\n" + gi.legal_actions()
 
 
-def test_randomizing_changes_nothing_visible():
+def test_prompt_does_not_leak_hidden_information():
+    """The baseline-v1 prompt failed this: it listed the draw pile in order (results/NOTES.md)."""
     reordered = 0
     for gi in _fights():
         before = _visible(gi)
@@ -63,6 +62,29 @@ def test_randomizing_changes_nothing_visible():
         reordered += shuffled != pile
         gi.bc = real
     assert reordered > 20
+
+
+def test_picking_from_the_draw_pile_does_not_leak_its_order():
+    gi = GameInterface("IRONCLAD", 1_000)
+    for card in ("SECRET_WEAPON", "BASH", "ANGER", "CLEAVE", "CLOTHESLINE", "HEADBUTT"):
+        gi.gc.obtain_card(sts.Card(getattr(sts.CardId, card)))
+    rng = random.Random(0)
+    while True:
+        plays = [o for o in gi.legal_action_options() if o.key == "play_card:SECRET_WEAPON"]
+        if plays:
+            break
+        gi.step(rng.choice(gi.legal_action_options()))
+    gi.step(plays[0])
+    assert gi.bc.card_select_info.task == sts.CardSelectTask.SECRET_WEAPON
+    real, seen = gi.bc, set()
+    for seed in range(10):
+        gi.bc = sts.BattleContext(real)
+        sts.randomize_hidden(gi.bc, seed)
+        seen.add(_visible(gi))
+        for option in gi.legal_action_options():        # still plays what it says
+            card = gi.bc.cards.draw_pile[option.idx1]
+            assert str(card.id).endswith(option.card_id)
+    assert len(gi.legal_action_options()) > 2 and len(seen) == 1
 
 
 def test_search_leaves_the_fight_alone():
