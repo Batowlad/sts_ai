@@ -3,7 +3,32 @@
 Numbers of record. The runs themselves are in `results/<name>/`, which git ignores; each one's
 `config.yaml` and `meta.json` say exactly what produced it. Intervals are 95%.
 
-## Baseline of record: 300 test seeds (2026-12-29)
+## Baseline of record: 300 test seeds (2026-12-30)
+
+Setup `baseline-v2` (`configs/frozen_v2/`), Qwen2.5-1.5B-Instruct untrained, commit `0abec5f`.
+`llm-test-direct-drop-v2` is a control: `direct` with 7.7% of its answers replaced by random moves.
+
+| | `random-test` | `llm-test-v2` (reasoning) | `llm-test-direct-drop-v2` | `llm-test-direct-v2` |
+|---|---|---|---|---|
+| Floor, mean | 3.58 [3.32, 3.86] | 9.44 [8.99, 9.91] | 10.89 [10.33, 11.46] | **11.58 [11.05, 12.11]** |
+| Floor, median | 3 | 8 | 11 | 12 |
+| Reached floor 16 | 0 | 45 | 90 | 109 |
+| Act 1 clears | 0 [0%, 1.3%] | 3, 1.0% [0.3%, 2.9%] | 17, 5.7% [3.6%, 8.9%] | 14, 4.7% [2.8%, 7.7%] |
+| Wins | 0 [0%, 1.3%] | 0 [0%, 1.3%] | 0 [0%, 1.3%] | 0 [0%, 1.3%] |
+| Random fallbacks, of choices | 0 | 8.2% (2705 of 32867) | 7.5% (3040 of 40339) | 0.1% (32 of 43823) |
+
+| Planned comparison | Floors | Holm p | Better / tied / worse |
+|---|---|---|---|
+| 1. reasoning minus random | **+5.86 [+5.33, +6.39]** | < 0.001 | 264 / 13 / 23 |
+| 2. `direct` minus reasoning | **+2.14 [+1.55, +2.73]** | < 0.001 | 165 / 62 / 73 |
+| 3. drop minus `direct`: cost of the random moves | **-0.69 [-1.15, -0.21]** | < 0.001 | 51 / 145 / 104 |
+| 4. drop minus reasoning: gap at a similar fallback rate | **+1.45 [+0.82, +2.11]** | < 0.001 | 139 / 66 / 95 |
+
+**These are the numbers to beat after SFT and GRPO.** v2 differs from v1 only in the prompt text, which no
+longer leaks part of the draw order. The leak made no measurable difference to any of the three runs
+(at most 0.21 floors, all p > 0.4). Details and caveats: `results/NOTES.md`.
+
+## Superseded: `baseline-v1`, same 300 test seeds (2026-12-29)
 
 Setup `baseline-v1` (`configs/frozen/`), Qwen2.5-1.5B-Instruct untrained, commit `a366e60`.
 `llm-test-direct-drop` is a control: `direct` with 7.7% of its answers replaced by random moves.
@@ -24,8 +49,7 @@ Setup `baseline-v1` (`configs/frozen/`), Qwen2.5-1.5B-Instruct untrained, commit
 | 3. drop minus `direct`: cost of the random moves | **-1.00 [-1.43, -0.56]** | < 0.001 | 46 / 139 / 115 |
 | 4. drop minus reasoning: gap at a similar fallback rate | **+1.17 [+0.57, +1.80]** | < 0.001 | 146 / 69 / 85 |
 
-**These are the numbers to beat after SFT and GRPO,** unless the prompt is fixed first: it leaks part of
-the draw order (`results/NOTES.md`). One `direct` game was cut off at 2000 steps and
+This prompt leaks part of the draw order, see `results/NOTES.md`. One `direct` game was cut off at 2000 steps and
 counts at floor 5. Details and caveats: `results/NOTES.md`.
 
 ## Upper reference: the engine's search bot (50 dev seeds, 2026-12-29)

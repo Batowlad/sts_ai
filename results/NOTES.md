@@ -18,7 +18,7 @@ do SFT and then GRPO improve it? Everything so far is the "before" side: no trai
 |---|---|
 | Game | Slay the Spire, Ironclad, ascension 0, up to the act 3 boss |
 | Engine | `sts_lightspeed` (C++ reimplementation, own fork), commit `22aafe9` |
-| Seeds | 50 dev seeds, `configs/seeds/dev.txt`. 300 separate test seeds, played once on 2026-12-29 with `baseline-v1` |
+| Seeds | 50 dev seeds, `configs/seeds/dev.txt`. 300 separate test seeds, played on 2026-12-29 with `baseline-v1` and again on 2026-12-30 with `baseline-v2` |
 | Seed draw | one random sample split in two, all >= 1,000,000 (`eval/seeds.py`) |
 | Input | text state plus the list of legal actions, each with a key. The draw pile's order is hidden |
 | Output | free-text reasoning, then `{"action": "<key>"}` |
@@ -444,11 +444,81 @@ measurable difference, because the untrained model isn't told about the pattern.
 **To disclose:** the test seeds are played a second time. The change fixes an error and was not
 chosen by its score: no LLM game had been played with the new text when this was written.
 
+## 2026-12-30: baseline of record with the leak fixed, 300 test seeds
+
+Setup `baseline-v2`, commit `0abec5f`, clean checkout, one session per run, no resumes, all games
+finished. Wall time with model loading: 45 minutes for `direct`, 42 for the control, 174 for
+reasoning. `random-test` is the v1 run (see the plan above for why that is valid).
+
+| | `random-test` | `llm-test-v2` (reasoning) | `llm-test-direct-drop-v2` | `llm-test-direct-v2` |
+|---|---|---|---|---|
+| Floor, mean | 3.58 [3.32, 3.86] | 9.44 [8.99, 9.91] | 10.89 [10.33, 11.46] | **11.58 [11.05, 12.11]** |
+| Floor, median | 3 | 8 | 11 | 12 |
+| Reached floor 16 | 0 | 45 | 90 | 109 |
+| Act 1 clears | 0 [0%, 1.3%] | 3, 1.0% [0.3%, 2.9%] | 17, 5.7% [3.6%, 8.9%] | 14, 4.7% [2.8%, 7.7%] |
+| Wins | 0 [0%, 1.3%] | 0 [0%, 1.3%] | 0 [0%, 1.3%] | 0 [0%, 1.3%] |
+| Random fallbacks, of choices | 0 | 8.2% (2705 of 32867) | 7.5% (3040 of 40339) | 0.1% (32 of 43823) |
+
+| Planned comparison | Floors | Holm p | Better / tied / worse |
+|---|---|---|---|
+| 1. reasoning minus random | **+5.86 [+5.33, +6.39]** | < 0.001 | 264 / 13 / 23 |
+| 2. `direct` minus reasoning | **+2.14 [+1.55, +2.73]** | < 0.001 | 165 / 62 / 73 |
+| 3. drop minus `direct`: cost of the random moves | **-0.69 [-1.15, -0.21]** | < 0.001 | 51 / 145 / 104 |
+| 4. drop minus reasoning: gap at a similar fallback rate | **+1.45 [+0.82, +2.11]** | < 0.001 | 139 / 66 / 95 |
+
+Largest of the four p-values, after correction: 0.00062.
+
+**Did the leak matter?** (secondary, uncorrected)
+
+| v2 minus v1 | Floors | p | Better / tied / worse |
+|---|---|---|---|
+| `direct` | -0.09 [-0.44, +0.23] | 0.79 | 52 / 201 / 47 |
+| drop | +0.21 [-0.20, +0.65] | 0.42 | 76 / 153 / 71 |
+| reasoning | -0.06 [-0.63, +0.51] | 0.92 | 121 / 71 / 108 |
+
+- **No measurable effect of the leak on the untrained model's floor, as predicted.** The intervals
+  rule out a change of more than about 0.4 to 0.65 floors, not a smaller one.
+- **All four v1 conclusions hold**, with the same signs and all p < 0.001.
+- **How the lead of `direct` splits is less certain than v1 suggested.** Random moves explain 0.69 of
+  2.14 floors here (about a third), 1.00 of 2.17 in v1 (about half). The intervals overlap. Say
+  "a third to a half" in the paper, with v2 as the number of record. The control also dropped slightly
+  fewer answers than reasoning lost this time (7.5% vs 8.2%), so it slightly understates that part.
+- v1 against v2 is close to a repeat of the LLM runs, which we didn't have before. Means moved by at
+  most 0.21 floors, although 99 to 229 of the 300 seeds ended on another floor. So single seeds are
+  noisy, the means are stable. It is not a pure repeat, since the text changed.
+- Act 1 clears (secondary, uncorrected): reasoning clears fewer than `direct`, p = 0.013, and than
+  drop, p = 0.003. Drop vs `direct`, 17 vs 14, p = 0.68: no difference.
+
+**Where the games end**
+
+| | random | reasoning | drop | `direct` |
+|---|---|---|---|---|
+| Act 1 elite | 25 | 149 | 120 | 115 |
+| Other act 1 battle | 274 | 105 | 88 | 71 |
+| Act 1 boss | 0 | 42 | 73 | 95 |
+| Act 1 event | 1 | 1 | 2 | 5 |
+| Act 2 | 0 | 3 | 17 | 14 |
+
+- Elites are still the largest single cause of death: 38 to 50% of LLM games.
+- **Unexplained: reasoning died to elites 149 times, 120 in v1** (exact McNemar p = 0.018). `direct`
+  and drop barely moved (115 vs 112, 120 vs 118). Noticed after the fact, among several things looked
+  at, and not significant after correcting for these three alone. Probably chance; don't build on it.
+- Reasoning fails most on rest sites (53 of 317, 16.7%) and maps (149 of 1113, 13.4%), against 8.1%
+  in battles, as in v1. 1580 unusable answers were cut off at max_tokens, 1125 ended by themselves.
+- No game was cut off at 2000 steps. The longest had 644.
+
+**Data fix:** `last_enemies` in `per_seed.csv` listed every enemy twice in all earlier rows, because the
+export script matched the name in both the enemy list and the status section. Corrected in all 2,482
+affected rows; no other column changed. No reported number used the doubled names.
+
 ## Limits to state in the paper
 
 - **The `baseline-v1` prompt leaks part of the draw order.** Fixed in `baseline-v2`. The dev runs that
-  the prompt was chosen on had the leak too.
-- **The score includes random moves.** 7.8% of the reasoning run's choices were random fallbacks.
+  the prompt was chosen on had the leak too. No measurable effect on the untrained model.
+- **The test seeds were played twice** by the LLM, v1 and v2. The second time fixed an error and
+  changed no conclusion.
+- **The score includes random moves.** 7.8% of the reasoning run's choices were random fallbacks (8.2%
+  in v2).
 - **One model, one sampling seed, one drop pattern.** The intervals cover luck between seeds, not
   between repeated runs of the LLM.
 - **Dev seeds.** Prompts were chosen on these, which biases dev numbers upwards. Headline numbers
@@ -480,4 +550,4 @@ Check out the commit named in the entry first: the defaults in `configs/default.
 
 ## Still to run
 
-- The 300 test seeds after SFT and after GRPO, with `baseline-v1` settings and new weights.
+- The 300 test seeds after SFT and after GRPO, with `baseline-v2` settings and new weights.
