@@ -299,7 +299,17 @@ class GameInterface:
 
         # Runs the engine to the next decision point; ValueError if illegal.
         self._resolve_action(action, in_combat).execute(self.bc if in_combat else self.gc)
+        self._sync_battle()
 
+    def step_with(self, agent):
+        """Let the engine's bot (`sts.Agent`) make one decision outside a fight."""
+        if self.done:
+            raise RuntimeError(f"the run is over ({self.run_outcome}); reset() to start another")
+        agent.step(self.gc)
+        self._sync_battle()
+
+    def _sync_battle(self):
+        """Start the fight we just walked into, or leave the one that just ended."""
         # CHECK FOR BATTLE SCREEN TO INIT BATTLE
         if self.gc.screen_state == sts.ScreenState.BATTLE: # WHEN SWITCHING TO BATTLE
             if not self.bc_initiated:

@@ -40,3 +40,6 @@ results/*
 # Notes and per-game table for the paper
 !results/NOTES.md
 !results/per_seed.csv
+
+# ---- Recorded SFT data (training/record_sft.py) ----
+data/sft/
