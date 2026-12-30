@@ -24,7 +24,8 @@ Setup `baseline-v1` (`configs/frozen/`), Qwen2.5-1.5B-Instruct untrained, commit
 | 3. drop minus `direct`: cost of the random moves | **-1.00 [-1.43, -0.56]** | < 0.001 | 46 / 139 / 115 |
 | 4. drop minus reasoning: gap at a similar fallback rate | **+1.17 [+0.57, +1.80]** | < 0.001 | 146 / 69 / 85 |
 
-**These are the numbers to beat after SFT and GRPO.** One `direct` game was cut off at 2000 steps and
+**These are the numbers to beat after SFT and GRPO,** unless the prompt is fixed first: it leaks part of
+the draw order (`results/NOTES.md`). One `direct` game was cut off at 2000 steps and
 counts at floor 5. Details and caveats: `results/NOTES.md`.
 
 ## Upper reference: the engine's search bot (50 dev seeds, 2026-12-29)
@@ -35,6 +36,13 @@ counts at floor 5. Details and caveats: `results/NOTES.md`.
 | `search-dev` | 50,000 | 33.96 [30.72, 37.18] | 42 | 3 |
 
 **It cheats:** in fights it knows the draw order and all coming random events. Not a fair opponent.
+
+The fair version (`--worlds 10`) only uses what a player can see:
+
+| Run | Simulations per move | Floor, mean | Act 1 clears | Wins |
+|---|---|---|---|---|
+| `search-dev-fair-1k` | 1,000 | 23.74 [21.36, 26.06] | 32 | 0 |
+| `search-dev-fair-10k` | 10,000 | 25.04 [22.44, 28.04] | 30 | 1 |
 
 ## Baselines on the dev seeds (50 games each, 2026-12-27)
 

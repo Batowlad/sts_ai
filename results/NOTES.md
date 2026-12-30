@@ -322,8 +322,102 @@ Both differences p < 0.001. More search helps: +8.50 floors [+5.44, +11.78], p <
 **For SFT:** the bot's fights could teach the LLM, but its map choices shouldn't. Its moves may
 depend on information the LLM never sees. It also doesn't report its moves to Python yet.
 
+## 2026-12-29: a fair search bot, a candidate teacher for SFT
+
+**Why.** The engine's bot picks moves using information the LLM never gets. Examples from it would
+teach moves that make no sense given the prompt.
+
+**Method** (determinization, also called perfect information Monte Carlo; find the literature to
+cite). For every move, `FairSearch.cpp`:
+
+1. copies the fight 10 times and draws the hidden part of each copy again: the draw pile's order and
+   the seeds of all six random number generators;
+2. runs the engine's own tree search on each copy with a tenth of the simulations;
+3. scores each move by the best result found after it, averaged over the copies, and plays the top
+   one. Then it starts over: no plan is carried to the next move.
+
+The best result is used, not the average one, because the engine's search explores very widely (its
+constant is 3 * sqrt(2) on values scaled to about 0..1). Its averages would mostly reflect random
+play. That is an argument from the code; the alternative was not tested.
+
+Outside fights it plays exactly like the engine's bot: fixed rules, and random paths on the map.
+Bosses get 3 times the simulations.
+
+**Checks**
+
+| Check | Result |
+|---|---|
+| Fairness: same visible fight, other draw order and luck | exactly the same answer in every test fight; the cheating search does notice |
+| Game rules unchanged: 300 `random-test` games replayed on the new engine | all 14,842 prompts and results identical (recorded on Linux, replayed on Windows) |
+| The original bot unchanged: `search-dev-1k` replayed | all 50 games identical |
+
+**Results**, 50 dev seeds, all finished, commit `ce58714`, engine `312dbe4`
+
+| | `search-dev-fair-1k` | `search-dev-fair-10k` |
+|---|---|---|
+| Simulations per move, 10 versions together | 1,000 | 10,000 |
+| Floor, mean | 23.74 [21.36, 26.06] | 25.04 [22.44, 28.04] |
+| Floor, median | 23 | 23 |
+| Reached floor 16 | 47 | 49 |
+| Act 1 clears | 32, 64% [50%, 76%] | 30, 60% [46%, 72%] |
+| Wins | 0 | 1 |
+| Time per game, median, 6 at once | 4 s | 41 s |
+| Minus `llm-dev-direct` | **+11.44 [+8.76, +13.80], p < 0.001** | **+12.74 [+9.86, +15.91], p < 0.001** |
+
+| Other comparisons | Floors |
+|---|---|
+| fair 10k minus fair 1k | +1.30 [-1.16, +4.72], p = 0.57 |
+| fair 1k minus cheating 1k | -1.72 [-5.06, +0.44], p = 0.31 |
+| fair 10k minus cheating 50k | **-8.92 [-12.10, -6.34], p < 0.001** |
+
+- **Fighting well without hidden information is enough to get about twice as far as the untrained
+  LLM.** So the bot is a usable teacher for fights.
+- **Ten times the simulations made no measurable difference** (effects of about 3 floors can't be
+  ruled out). The cheap setting is enough to start with, at about 4 seconds per game.
+- **The full-strength cheating bot is clearly better.** Knowing the future probably explains much of
+  that, but the two also differ in simulations and in planning up to 15 moves ahead, so this is not
+  a clean measurement of what hidden information is worth.
+- p-values in this entry are not corrected for the number of comparisons.
+
+**Side notes**
+
+- Known weakness of the method: each copy is searched as if its future were known, so the bot
+  overrates moves that only pay off if you know what comes, and never plays to gain information.
+- Nothing is remembered: a card put on top of the draw pile (Headbutt, Warcry) is shuffled in again.
+  That matches the LLM, which has no memory either. With Frozen Eye a player could see the order;
+  neither the bot nor the prompt uses that.
+- For Gambling Chip and "exhaust any number" choices the engine only offers "choose none".
+- The bot values an unused potion as 4 HP at the end of a won fight. That preference would be
+  passed on to the LLM.
+- The search counts equal cards next to each other in hand as one move. The prompt's keys do too.
+- Only the engine fork changed. The Docker image still contains the engine from `22aafe9`; that is
+  fine for LLM runs, since the rules are the same. But `meta.json` reads the engine version from the
+  checkout, so future Docker runs will say `312dbe4` until the image is rebuilt.
+
+## 2026-12-29: the prompt leaks part of the draw order
+
+Found while testing the fair bot. **This affects every LLM run so far, `baseline-v1` included.**
+
+The prompt is meant to hide the draw pile's order. But the line "Draw pile contents: 2x Strike, 1x
+Bash, ..." lists the card types in the order they first appear in the pile, from the bottom up
+(`_counted` in `env/render.py`). The type listed last is therefore often the next card.
+
+Measured on 120 random games, 4,416 fight states with at least two card types left:
+
+| The next card is | Actual | If the order said nothing |
+|---|---|---|
+| the type listed last | 60.8% | 28.6% |
+| the type listed first | 21.0% | 38.1% |
+
+- **Effect on the results: unknown.** The untrained model isn't told about the pattern, so it seems
+  unlikely to use it, but that wasn't tested. The random and search runs don't read the prompt.
+- **After training it matters more:** GRPO in particular could learn to exploit it.
+- Not fixed yet. A fix changes the state text, so it means `baseline-v2` and new LLM runs.
+- The discard pile has the same ordering, but its order is visible to a player anyway.
+
 ## Limits to state in the paper
 
+- **The `baseline-v1` prompt leaks part of the draw order** (see the entry above).
 - **The score includes random moves.** 7.8% of the reasoning run's choices were random fallbacks.
 - **One model, one sampling seed, one drop pattern.** The intervals cover luck between seeds, not
   between repeated runs of the LLM.
