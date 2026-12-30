@@ -2,6 +2,7 @@
 
     python -m eval.search_agent --name search-smoke --limit 2 --simulations 1000
     python -m eval.search_agent --name search-dev
+    python -m eval.search_agent --name search-dev-fair --worlds 10
     python -m eval.compare results/llm-dev results/search-dev
 
 `sts.Agent` searches every fight and plays the rest by simple hand-written rules, or at random
@@ -9,6 +10,11 @@
 included, and then replays the best line it found. So it knows what a player can't: the draw
 order, but also every coming shuffle, enemy move and random effect. Say so wherever its score
 is quoted.
+
+`--worlds N` makes it play fair in fights: for every move it draws the hidden part again N times,
+searches each version and picks the move that does best on average (FairSearch.h in the engine).
+--simulations is then the total for one move, split over the versions. Without --worlds it plans up
+to 15 moves per search, so the same number costs the fair bot a lot more time.
 
 The run directory has the same format as any other run, so it resumes and compares the same
 way. Differences: the bot doesn't report its moves, so steps are 0 and steps.jsonl is empty,
@@ -29,7 +35,8 @@ _REPO_ROOT = Path(__file__).resolve().parents[1]
 _BOSS_MULTIPLIER = 3.0      # the engine's default, set explicitly so that it is on record
 
 
-def play(conn, seed: int, character: str, ascension: int, simulations: int) -> None:
+def play(conn, seed: int, character: str, ascension: int, simulations: int,
+         worlds: int = 0) -> None:
     """Runs in its own process: one whole game is a single C++ call."""
     from env.game_interface import new_game, sts
 
@@ -38,6 +45,8 @@ def play(conn, seed: int, character: str, ascension: int, simulations: int) -> N
     agent.simulation_count_base = simulations
     agent.boss_simulation_multiplier = _BOSS_MULTIPLIER
     agent.print_logs = False
+    if worlds:                  # so that an engine without it can still play the cheating bot
+        agent.fair_worlds = worlds
     agent.playout(gc)
     conn.send(dict(outcome=str(gc.outcome).split(".")[-1], floor=gc.floor_num, act=gc.act,
                    hp=gc.cur_hp, max_hp=gc.max_hp))
@@ -89,11 +98,15 @@ def main(argv=None) -> None:
     parser.add_argument("--limit", type=int, default=None, help="only the first N seeds of the file")
     parser.add_argument("--simulations", type=int, default=50_000,
                         help="per search, times 3 for bosses (default: the engine's, 50000)")
+    parser.add_argument("--worlds", type=int, default=0, help="play fair, over this many versions "
+                        "of the hidden information (default: 0, cheat)")
     parser.add_argument("--jobs", type=int, default=4, help="games at once, one CPU core each")
     parser.add_argument("--timeout", type=float, default=1800.0, help="seconds per game")
     args = parser.parse_args(argv)
     if min(args.simulations, args.jobs, args.timeout) <= 0 or (args.limit or 1) < 1:
         parser.error("--limit, --simulations, --jobs and --timeout must be positive")
+    if not 0 <= args.worlds <= args.simulations:
+        parser.error("--worlds must be between 0 and --simulations")
     if Path(args.name).name != args.name or args.name in (".", ".."):
         parser.error("--name is a plain directory name, not a path")
 
@@ -107,10 +120,12 @@ def main(argv=None) -> None:
     raw = load_config().model_dump()
     raw["eval"]["seeds"] = args.seeds
     cfg = RunConfig.model_validate(raw)
+    identity = {"kind": "search", "simulations": args.simulations, "boss_multiplier": _BOSS_MULTIPLIER}
+    if args.worlds:
+        identity["fair_worlds"] = args.worlds
     try:
         seeds = load_seeds(_REPO_ROOT / cfg.eval.seeds)[:args.limit]
-        store = RunStore(_REPO_ROOT / cfg.eval.out_dir / args.name, cfg, policy={
-            "kind": "search", "simulations": args.simulations, "boss_multiplier": _BOSS_MULTIPLIER})
+        store = RunStore(_REPO_ROOT / cfg.eval.out_dir / args.name, cfg, policy=identity)
     except (ValueError, FileNotFoundError) as exc:
         raise SystemExit(f"error: {exc}") from None
     todo = [s for s in seeds if s not in store.done]
@@ -123,7 +138,8 @@ def main(argv=None) -> None:
               f"{seconds:.0f} s", flush=True)
 
     try:
-        failed = play_all(todo, (cfg.env.character, cfg.env.ascension, args.simulations),
+        failed = play_all(todo, (cfg.env.character, cfg.env.ascension, args.simulations,
+                                 args.worlds),
                           args.jobs, args.timeout, save)
     except KeyboardInterrupt:
         print("\ninterrupted; run the same command again to resume", file=sys.stderr)
