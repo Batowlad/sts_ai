@@ -591,6 +591,29 @@ engine `83edd52`, same settings as the pilot. Seeds 200000 to 200999, one sessio
   fewer boss examples (11.0% instead of 17.6%), because many of those are in the losing group.
 - Games that go further give more examples, so good runs count for more than bad ones.
 
+## 2027-01-01: overfit test and adapter loading, before the first real SFT run
+
+Two checks of the training pipeline, not results about the game.
+
+- **Overfit test.** `training/sft.py` at `68ab26d` with 50 training examples, 20 epochs and no
+  validation; everything else as committed (LoRA r 16, learning rate 1e-4, 8 examples per update, 140
+  updates). The loss fell from 0.116 to 0.00005, with every answer token right from epoch 10. 19 minutes.
+- **Loading it in the eval.** `policy.adapter` / `--adapter`, commit `fbffd48`. How often the greedy
+  answer is exactly the recorded one:
+
+| | the 50 training examples | 200 validation examples |
+|---|---|---|
+| untrained | 16 (32%) | 71 (35.5%) |
+| overfit adapter | 50 (100%) | 94 (47%) |
+
+- So the adapter vLLM plays is the one that was trained. The validation column is a side result: one
+  tiny run, and agreeing with the bot is not the same as playing better.
+- Four games with the overfit adapter on training seeds 600000-600003 ran through the normal eval.
+  Too few to say anything about strength.
+- **A difference from the baseline setup:** with an adapter vLLM gets 80% of the GPU memory instead of
+  70%. At 70% it once had too little left to start. This affects batching and speed, not the settings
+  the model plays with; without an adapter nothing changed.
+
 ## Limits to state in the paper
 
 - **The `baseline-v1` prompt leaks part of the draw order.** Fixed in `baseline-v2`. The dev runs that
