@@ -41,8 +41,14 @@ def to_chat(example: dict) -> dict:
 
 
 def load_examples(path: str | Path = FULL, n_train: int | None = None, n_val: int | None = None,
-                  seed: int = 0) -> tuple[list[dict], list[dict]]:
-    """(train, validation), filtered. n_train and n_val pick that many at random; None: all."""
+                  seed: int = 0, potion_share: float | None = None) -> tuple[list[dict], list[dict]]:
+    """(train, validation), filtered. n_train and n_val pick that many at random; None: all.
+
+    `potion_share` sets which part of the training examples uses a potion (about 3% otherwise).
+    Validation never changes, so runs with different shares can be compared on it.
+    """
+    if potion_share is not None and n_train is None:
+        raise ValueError("potion_share needs n_train")
     train, val = [], []
     with open(path, encoding="utf-8") as f:
         for line in f:
@@ -52,15 +58,32 @@ def load_examples(path: str | Path = FULL, n_train: int | None = None, n_val: in
     rng = random.Random(seed)
     for examples, n in ((train, n_train), (val, n_val)):
         rng.shuffle(examples)
+        if examples is train and potion_share is not None:
+            _set_potion_share(examples, n, potion_share)
         if n is not None:
             del examples[n:]
     return train, val
 
 
+def _set_potion_share(examples: list[dict], n: int, share: float) -> None:
+    """Cut the shuffled `examples` to n: the first ones of each kind, still in shuffled order."""
+    left = {True: round(n * share)}
+    left[False] = n - left[True]
+    picked = []
+    for example in examples:
+        uses_potion = example["key"].startswith("use_potion")
+        if left[uses_potion]:
+            left[uses_potion] -= 1
+            picked.append(example)
+    if len(picked) < n:
+        raise ValueError(f"not enough examples for {n} with a potion share of {share}")
+    examples[:] = picked
+
+
 def load_data(path: str | Path = FULL, n_train: int | None = None, n_val: int | None = None,
-              seed: int = 0):
+              seed: int = 0, potion_share: float | None = None):
     """The same as two `datasets.Dataset`s, ready for SFTTrainer."""
     from datasets import Dataset        # only in Docker
 
-    train, val = load_examples(path, n_train, n_val, seed)
+    train, val = load_examples(path, n_train, n_val, seed, potion_share)
     return tuple(Dataset.from_list([to_chat(x) for x in examples]) for examples in (train, val))

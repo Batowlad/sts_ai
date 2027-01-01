@@ -15,7 +15,7 @@ from training.sft_data import VAL_FROM, keep, load_examples, to_chat
 
 def _example(seed=1, step=0, scores=(9000, 8000)):
     return {"seed": seed, "step": step, "prompt": f"state {seed}/{step}", "answer": '{"action": "a"}',
-            "scores": {f"k{i}": s for i, s in enumerate(scores)}}
+            "key": "end_turn", "scores": {f"k{i}": s for i, s in enumerate(scores)}}
 
 
 def test_keeps_only_clear_choices_in_winnable_fights():
@@ -35,6 +35,25 @@ def test_split_is_by_game_and_repeatable():
         assert max(x["seed"] for x in train) < VAL_FROM <= min(x["seed"] for x in val)
         small, _ = load_examples(path, n_train=3)
         assert len(small) == 3 and small == load_examples(path, n_train=3)[0] == train[:3]
+
+
+def test_potion_share_changes_only_the_training_mix():
+    rows = [{**_example(seed, step), "key": "use_potion:X" if step == 0 else "end_turn"}
+            for seed in range(VAL_FROM - 20, VAL_FROM + 5) for step in range(10)]
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "steps.jsonl"
+        path.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+        plain, val = load_examples(path, n_train=40, n_val=10)
+        mixed, same_val = load_examples(path, n_train=40, n_val=10, potion_share=0.25)
+        assert len(mixed) == 40 and sum(x["key"] == "use_potion:X" for x in mixed) == 10
+        assert len({(x["seed"], x["step"]) for x in mixed}) == 40       # nothing twice
+        assert val == same_val and len(plain) == 40
+        for kwargs in ({"n_train": 40, "potion_share": 0.9}, {"potion_share": 0.1}):
+            try:
+                load_examples(path, **kwargs)
+            except ValueError:
+                continue
+            raise AssertionError(kwargs)
 
 
 def test_chat_has_the_eval_prompt_and_only_the_answer_as_completion():

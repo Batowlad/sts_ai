@@ -703,6 +703,17 @@ setting before the two are compared again.
   changes at once. The untrained model was not run at 1.0, so this says nothing about training.
 - Values in between were not tried. Picking the best of several on the same 50 seeds would bias the result.
 
+### Plan: `sft-v2`, more potion moves in the training data (written before training)
+
+`python -m training.sft --name sft-v2 --potion-share 0.1`: 5,000 examples as for `sft-v1`, but 500 of them use a
+potion instead of 145 (2.9%). 4,645 examples are the same in both; validation set and settings are identical.
+Aim: make the potion the most likely answer where the bot uses it, so that it gets played at top_p 0.2.
+
+Then `dev-sft-v2`: the 50 dev seeds, settings as `dev-sft-v1`. Main comparison: mean floor, paired by seed, `sft-v2`
+minus `sft-v1`. Also: potions used (29 before) and held at death (2.16), Defend when attacked (16%). Known
+risk: 10% is more than the bot's own rate, so it may waste potions. These seeds have now been used for several
+choices, so a gain here needs the test seeds to confirm it.
+
 ## Limits to state in the paper
 
 - **The `baseline-v1` prompt leaks part of the draw order.** Fixed in `baseline-v2`. The dev runs that
