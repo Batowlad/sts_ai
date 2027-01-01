@@ -643,6 +643,35 @@ Two runs with `configs/frozen_v2/direct.yaml` on `configs/seeds/dev.txt`: `dev-d
 v1 state text. Main comparison: mean floor, paired by seed, `sft-v1` minus untrained. 50 seeds only show
 differences of about 1 floor, so no clear difference does not mean no effect.
 
+## 2027-01-01: `sft-v1` on the 50 dev seeds
+
+`dev-direct-v2` and `dev-sft-v1`, as planned above, commit `0cfe90d`. 25 minutes for both. All games finished.
+
+| | untrained `direct` | `sft-v1` |
+|---|---|---|
+| mean floor | 11.66 [10.26, 13.08] | 13.82 [12.38, 15.20] |
+| act 1 cleared | 3 of 50 | 11 of 50 |
+| wins | 0 | 0 |
+| dead by floor 8 | 20 | 12 |
+| invalid answers | 0.1% | 0.0% |
+
+**Main comparison: +2.16 floors [+0.36, +3.98], p = 0.030.** Further on 26 seeds, the same on 12, less far
+on 12. Act 1 clears alone: p = 0.057. The interval is wide: the real gain could be small. One training run,
+one sampling seed.
+
+What changed in its play (looked at after the result, so descriptive only):
+
+- **It hoards potions.** It used 29 in 50 games, the untrained model 157. It died holding 2.16 potions on
+  average; the untrained model always died with 0. All 1,244 turns it chose to end had a potion as the
+  only other thing to do besides ending the turn (or discarding a potion).
+- **The bot is not like that.** It took a potion action in 1,482 of the 10,200 recorded decisions where one
+  was legal (15%; every fourth example checked). A likely cause, untested: potions are the less common answer
+  each time, and sampling close to greedy (top_p 0.2) turns "sometimes" into "almost never".
+- **It blocks less.** With an enemy attacking and Defend playable, it played Defend 16% of the time. Untrained
+  40%, the bot 30%. So it went past the bot, maybe for the same reason.
+- **Forced moves fell from 24.5% to 11.0% of steps** because of the potions: with one left, ending the turn is
+  no longer the only legal move.
+
 ## Limits to state in the paper
 
 - **The `baseline-v1` prompt leaks part of the draw order.** Fixed in `baseline-v2`. The dev runs that
