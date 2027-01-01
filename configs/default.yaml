@@ -31,6 +31,7 @@ policy:
   seed: 0                  # the policy's own randomness, not the game's
   model: Qwen/Qwen2.5-1.5B-Instruct
   model_revision: null     # Hugging Face commit; null = newest. Pinned in configs/frozen/
+  adapter: null            # trained LoRA, e.g. data/sft/output/sft-v1; null = untrained model
   temperature: 1.0
   max_tokens: 512          # longer replies are nearly always loops, and every game waits for them
   top_p: 0.2

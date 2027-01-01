@@ -44,7 +44,12 @@ def _base_policy(cfg):
         policy = LLMPolicy(cfg)
         # The config only names the prompt. The hash stops a resume after its text changed.
         prompt_sha = hashlib.sha256(policy.system_prompt.encode()).hexdigest()[:12]
-        return policy, {"kind": "llm", "dtype": "bfloat16", "prompt_sha": prompt_sha}
+        identity = {"kind": "llm", "dtype": "bfloat16", "prompt_sha": prompt_sha}
+        if policy.adapter_dir:
+            # Likewise for the adapter: training again writes new weights to the same path.
+            weights = (policy.adapter_dir / "adapter_model.safetensors").read_bytes()
+            identity["adapter_sha"] = hashlib.sha256(weights).hexdigest()[:12]
+        return policy, identity
     raise SystemExit(f"unknown policy.kind {cfg.policy.kind!r}")
 
 
@@ -58,6 +63,7 @@ def resolve_config(args):
                                 ("eval", "concurrency", args.concurrency),
                                 ("policy", "kind", args.policy),
                                 ("policy", "seed", args.policy_seed),
+                                ("policy", "adapter", args.adapter),
                                 ("policy", "system_prompt", args.prompt),
                                 ("policy", "drop_rate", args.drop_rate)):
         if value is not None:
@@ -75,6 +81,8 @@ def main(argv=None) -> None:
     parser.add_argument("--limit", type=int, default=None, help="only the first N seeds of the file")
     parser.add_argument("--concurrency", type=int, default=None, help="overrides eval.concurrency")
     parser.add_argument("--policy", default=None, help="overrides policy.kind")
+    parser.add_argument("--adapter", default=None, help="overrides policy.adapter: "
+                        "directory of a LoRA from training/sft.py")
     parser.add_argument("--prompt", default=None, help="overrides policy.system_prompt "
                         "(agent/prompts.py)")
     parser.add_argument("--drop-rate", type=float, default=None, help="overrides "
