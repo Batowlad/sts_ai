@@ -636,6 +636,13 @@ untrained 398 (39.8%), `sft-v1` 495 (49.5%).
   interval is given. They are only the clear-cut fights (the training filter). A different move
   isn't always a bad one, and agreement is not playing strength: only games can show that.
 
+### Plan for `sft-v1` on the 50 dev seeds (written before any game)
+
+Two runs with `configs/frozen_v2/direct.yaml` on `configs/seeds/dev.txt`: `dev-direct-v2` (untrained) and
+`dev-sft-v1` (`--adapter data/sft/output/sft-v1`). The untrained one is new because the earlier dev run used the
+v1 state text. Main comparison: mean floor, paired by seed, `sft-v1` minus untrained. 50 seeds only show
+differences of about 1 floor, so no clear difference does not mean no effect.
+
 ## Limits to state in the paper
 
 - **The `baseline-v1` prompt leaks part of the draw order.** Fixed in `baseline-v2`. The dev runs that
