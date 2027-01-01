@@ -2804,3 +2804,53 @@ dev-sft-v1,897942063,finished,PLAYER_LOSS,14,1,0,80,152,16,0,204275,1639,BATTLE,
 dev-sft-v1,900358826,finished,PLAYER_LOSS,12,1,0,96,147,12,0,204133,1656,BATTLE,Gremlin Nob
 dev-sft-v1,954576660,finished,PLAYER_LOSS,16,1,0,87,171,27,0,227975,1789,BATTLE,The Guardian
 dev-sft-v1,999898052,finished,PLAYER_LOSS,6,1,0,80,72,16,0,79917,721,BATTLE,Lagavulin
+dev-sft-v1-top-p1,3965778,finished,PLAYER_LOSS,13,1,0,80,127,30,3,142307,1286,BATTLE,Fungi Beast+Fungi Beast
+dev-sft-v1-top-p1,14259214,finished,PLAYER_LOSS,13,1,0,74,113,25,0,124950,1091,BATTLE,Gremlin Nob
+dev-sft-v1-top-p1,38388427,finished,PLAYER_LOSS,8,1,0,80,102,23,0,112880,1014,BATTLE,Fungi Beast+Acid Slime M
+dev-sft-v1-top-p1,68937089,finished,PLAYER_LOSS,6,1,0,80,69,17,1,74753,666,BATTLE,Spike Slime S+Spike Slime S+Acid Slime S
+dev-sft-v1-top-p1,222592634,finished,PLAYER_LOSS,14,1,0,72,157,38,2,174989,1599,BATTLE,Red Louse+Looter
+dev-sft-v1-top-p1,223672452,finished,PLAYER_LOSS,11,1,0,80,153,25,3,206796,1574,BATTLE,Red Louse
+dev-sft-v1-top-p1,233293621,finished,PLAYER_LOSS,6,1,0,80,77,15,0,86982,785,BATTLE,Lagavulin
+dev-sft-v1-top-p1,253271383,finished,PLAYER_LOSS,6,1,0,80,84,19,0,91196,834,BATTLE,Lagavulin
+dev-sft-v1-top-p1,255367713,finished,PLAYER_LOSS,12,1,0,80,151,24,1,193123,1568,BATTLE,Spike Slime S+Acid Slime S+Acid Slime S
+dev-sft-v1-top-p1,311606417,finished,PLAYER_LOSS,6,1,0,80,70,16,0,77805,699,BATTLE,Sentry
+dev-sft-v1-top-p1,315811090,finished,PLAYER_LOSS,7,1,0,88,111,31,2,115535,1035,BATTLE,Sentry
+dev-sft-v1-top-p1,323859178,finished,PLAYER_LOSS,4,1,0,80,67,15,0,71301,693,BATTLE,Blue Slaver
+dev-sft-v1-top-p1,344031315,finished,PLAYER_LOSS,6,1,0,80,93,16,1,106182,978,BATTLE,Lagavulin
+dev-sft-v1-top-p1,345906027,finished,PLAYER_LOSS,6,1,0,80,95,20,1,106174,987,BATTLE,Gremlin Nob
+dev-sft-v1-top-p1,398332031,finished,PLAYER_LOSS,6,1,0,72,79,20,0,86433,814,BATTLE,Fat Gremlin
+dev-sft-v1-top-p1,412936100,finished,PLAYER_LOSS,10,1,0,80,113,28,1,122834,1072,BATTLE,Fungi Beast
+dev-sft-v1-top-p1,414047549,finished,PLAYER_LOSS,6,1,0,80,88,15,0,102044,947,BATTLE,Gremlin Nob
+dev-sft-v1-top-p1,415104623,finished,PLAYER_LOSS,11,1,0,80,118,17,1,143962,1280,BATTLE,Green Louse+Blue Slaver
+dev-sft-v1-top-p1,429958269,finished,PLAYER_LOSS,6,1,0,80,79,16,0,92411,832,BATTLE,Sentry+Sentry
+dev-sft-v1-top-p1,442559277,finished,PLAYER_LOSS,5,1,0,80,70,18,1,72725,679,BATTLE,Jaw Worm+Spike Slime M
+dev-sft-v1-top-p1,446544517,finished,PLAYER_LOSS,14,1,0,80,156,26,2,187941,1659,BATTLE,Acid Slime M+Red Slaver
+dev-sft-v1-top-p1,454940716,finished,PLAYER_LOSS,16,1,0,85,178,40,2,204987,1704,BATTLE,The Guardian
+dev-sft-v1-top-p1,455561820,finished,PLAYER_LOSS,11,1,0,80,161,38,2,176014,1612,BATTLE,Green Louse+Green Louse+Green Louse
+dev-sft-v1-top-p1,488771511,finished,PLAYER_LOSS,7,1,0,80,88,15,3,105955,927,BATTLE,Acid Slime M+Acid Slime M
+dev-sft-v1-top-p1,514299271,finished,PLAYER_LOSS,5,1,0,80,58,13,0,64761,551,BATTLE,Gremlin Wizard+Sneaky Gremlin+Shield Gremlin+Fat Gremlin
+dev-sft-v1-top-p1,533825341,finished,PLAYER_LOSS,16,1,0,80,199,38,3,232630,1985,BATTLE,Hexaghost
+dev-sft-v1-top-p1,535061335,finished,PLAYER_LOSS,8,1,0,80,63,11,0,76699,629,BATTLE,Shield Gremlin+Fat Gremlin+Gremlin Wizard
+dev-sft-v1-top-p1,537910163,finished,PLAYER_LOSS,16,1,0,85,107,19,1,140848,1088,BATTLE,The Guardian
+dev-sft-v1-top-p1,538103266,finished,PLAYER_LOSS,6,1,0,80,84,19,0,91797,854,BATTLE,Lagavulin
+dev-sft-v1-top-p1,559289927,finished,PLAYER_LOSS,6,1,0,80,103,19,1,122625,1092,BATTLE,Gremlin Nob
+dev-sft-v1-top-p1,563969847,finished,PLAYER_LOSS,8,1,0,80,110,28,0,120881,1081,BATTLE,Acid Slime M
+dev-sft-v1-top-p1,564764821,finished,PLAYER_LOSS,10,1,0,80,154,34,0,167371,1575,BATTLE,Lagavulin
+dev-sft-v1-top-p1,584615279,finished,PLAYER_LOSS,11,1,0,80,112,26,0,126389,1114,BATTLE,Blue Slaver
+dev-sft-v1-top-p1,626379211,finished,PLAYER_LOSS,5,1,0,72,91,19,1,105732,953,BATTLE,Green Louse
+dev-sft-v1-top-p1,630722569,finished,PLAYER_LOSS,6,1,0,80,64,16,2,68252,613,BATTLE,Sentry+Sentry
+dev-sft-v1-top-p1,642943665,finished,PLAYER_LOSS,7,1,0,80,93,19,1,105431,927,BATTLE,Sentry+Sentry+Sentry
+dev-sft-v1-top-p1,655398029,finished,PLAYER_LOSS,6,1,0,85,66,15,0,71831,646,BATTLE,Sentry+Sentry+Sentry
+dev-sft-v1-top-p1,670810183,finished,PLAYER_LOSS,6,1,0,80,87,19,0,95598,878,BATTLE,Sentry+Sentry+Sentry
+dev-sft-v1-top-p1,671173620,finished,PLAYER_LOSS,4,1,0,80,60,8,0,76227,648,BATTLE,Spike Slime S+Acid Slime S+Spike Slime S+Acid Slime S
+dev-sft-v1-top-p1,755775895,finished,PLAYER_LOSS,13,1,0,80,127,27,1,146851,1286,BATTLE,Lagavulin
+dev-sft-v1-top-p1,777021410,finished,PLAYER_LOSS,16,1,0,80,173,30,1,206487,1743,BATTLE,Hexaghost
+dev-sft-v1-top-p1,794022399,finished,PLAYER_LOSS,4,1,0,85,101,15,0,123419,1078,BATTLE,Green Louse+Cultist
+dev-sft-v1-top-p1,800111737,finished,PLAYER_LOSS,12,1,0,80,116,25,2,134119,1161,BATTLE,Looter
+dev-sft-v1-top-p1,830195885,finished,PLAYER_LOSS,16,1,0,80,124,31,0,136233,1184,BATTLE,Hexaghost
+dev-sft-v1-top-p1,865437704,finished,PLAYER_LOSS,16,1,0,75,194,40,6,223000,1966,BATTLE,Hexaghost
+dev-sft-v1-top-p1,890631687,finished,PLAYER_LOSS,16,1,0,80,134,24,0,162046,1342,BATTLE,The Guardian
+dev-sft-v1-top-p1,897942063,finished,PLAYER_LOSS,10,1,0,96,118,30,0,128746,1173,BATTLE,Green Louse+Red Louse
+dev-sft-v1-top-p1,900358826,finished,PLAYER_LOSS,6,1,0,80,93,23,0,96572,944,BATTLE,Gremlin Nob
+dev-sft-v1-top-p1,954576660,finished,PLAYER_LOSS,16,1,0,87,142,38,0,152631,1310,BATTLE,The Guardian
+dev-sft-v1-top-p1,999898052,finished,PLAYER_LOSS,10,1,0,80,84,13,0,103607,889,BATTLE,Mad Gremlin+Sneaky Gremlin+Fat Gremlin

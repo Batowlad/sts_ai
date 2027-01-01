@@ -680,6 +680,29 @@ blocking. Main comparison: mean floor, paired by seed, against `dev-sft-v1`. Als
 potions held at death (2.16), Defend when attacked (16%). If it helps, the untrained model gets the same
 setting before the two are compared again.
 
+## 2027-01-01: `sft-v1` with top_p 1.0, clearly worse
+
+`dev-sft-v1-top-p1`, as planned above, commit `735714d`. All 50 games finished.
+
+| | `sft-v1`, top_p 0.2 | `sft-v1`, top_p 1.0 |
+|---|---|---|
+| mean floor | 13.82 [12.38, 15.20] | 9.30 [8.24, 10.44] |
+| act 1 cleared | 11 of 50 | 0 of 50 |
+| dead by floor 8 | 12 | 27 |
+| invalid answers | 0.0% | 1.0% |
+| potions used | 29 | 62 |
+| potions held at death | 2.16 | 0.06 |
+| Defend when attacked and playable | 16% | 25% |
+
+**Main comparison: -4.52 floors [-6.12, -2.92], p < 0.001.** Less far on 39 seeds, further on 8.
+
+- **The guess about the habits holds up, the fix doesn't.** With top_p 1.0 potions get used and Defend moves
+  towards the bot's 30%. But sampling every unlikely move also brings in many bad ones: it
+  ended 42 turns by choice with a targeted card still playable (0 before).
+- **top_p stays at 0.2.** It also lost to untrained `direct` at top_p 0.2 (-2.36, p = 0.018), but that compares two
+  changes at once. The untrained model was not run at 1.0, so this says nothing about training.
+- Values in between were not tried. Picking the best of several on the same 50 seeds would bias the result.
+
 ## Limits to state in the paper
 
 - **The `baseline-v1` prompt leaks part of the draw order.** Fixed in `baseline-v2`. The dev runs that
