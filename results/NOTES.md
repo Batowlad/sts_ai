@@ -672,6 +672,14 @@ What changed in its play (looked at after the result, so descriptive only):
 - **Forced moves fell from 24.5% to 11.0% of steps** because of the potions: with one left, ending the turn is
   no longer the only legal move.
 
+### Plan: `sft-v1` with top_p 1.0 (written before any game)
+
+`dev-sft-v1-top-p1`: same adapter, seeds and settings as `dev-sft-v1`, only `top_p` 1.0 instead of 0.2
+(temperature stays 1.0). Tests the guess that near-greedy sampling causes the potion hoarding and the low
+blocking. Main comparison: mean floor, paired by seed, against `dev-sft-v1`. Also: potions used (29 before),
+potions held at death (2.16), Defend when attacked (16%). If it helps, the untrained model gets the same
+setting before the two are compared again.
+
 ## Limits to state in the paper
 
 - **The `baseline-v1` prompt leaks part of the draw order.** Fixed in `baseline-v2`. The dev runs that
