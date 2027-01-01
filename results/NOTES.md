@@ -614,6 +614,28 @@ Two checks of the training pipeline, not results about the game.
   70%. At 70% it once had too little left to start. This affects batching and speed, not the settings
   the model plays with; without an adapter nothing changed.
 
+## 2027-01-01: `sft-v1`, the first real SFT run (5,000 examples)
+
+`python -m training.sft` at commit `fbffd48`, run from a clean copy of it. 5,000 training examples, 1 epoch, 625 updates of
+8, 200 validation examples; LoRA r 16, alpha 32, dropout 0.05, learning rate 1e-4. 1 h 40 min on the RTX
+4060. Adapter in `data/sft/output/sft-v1`, not in git. No games played with it yet.
+
+| update | 100 | 200 | 300 | 400 | 500 | 600 | 625 |
+|---|---|---|---|---|---|---|---|
+| validation loss | 0.0827 | 0.0806 | 0.0809 | 0.0830 | 0.0820 | 0.0798 | 0.0798 |
+
+Greedy answer exactly the bot's move, on 1,000 validation examples (the 200 above are among them):
+untrained 398 (39.8%), `sft-v1` 495 (49.5%).
+
+- **It learned something, but less than hoped.** Agreement rose by 9.7 points. The validation loss was
+  almost flat after update 100. It includes the fixed JSON in every answer, so it understates changes.
+- **More data may not be what it needs.** The overfit adapter, trained on only 50 examples, already agreed
+  on 94 of 200 (47%, against 35.5% untrained on the same 200). Not directly comparable with the 49.5%, which
+  is on a larger set, but it suggests that most of the gain comes very early.
+- **Limits of the number.** The 1,000 examples come from 50 games, so they are not independent and no
+  interval is given. They are only the clear-cut fights (the training filter). A different move
+  isn't always a bad one, and agreement is not playing strength: only games can show that.
+
 ## Limits to state in the paper
 
 - **The `baseline-v1` prompt leaks part of the draw order.** Fixed in `baseline-v2`. The dev runs that
