@@ -714,6 +714,30 @@ minus `sft-v1`. Also: potions used (29 before) and held at death (2.16), Defend 
 risk: 10% is more than the bot's own rate, so it may waste potions. These seeds have now been used for several
 choices, so a gain here needs the test seeds to confirm it.
 
+## 2027-01-01: `sft-v2`, trained on more potion moves
+
+Trained and played as planned above, commit `5b39bef`. Training 1 h 40 min, validation loss 0.0809 at the end (`sft-v1`:
+0.0798). `dev-sft-v2`: all 50 games finished.
+
+| | untrained `direct` | `sft-v1` | `sft-v2` |
+|---|---|---|---|
+| mean floor | 11.66 [10.26, 13.08] | 13.82 [12.38, 15.20] | 14.96 [13.30, 16.58] |
+| act 1 cleared | 3 of 50 | 11 of 50 | 14 of 50 |
+| dead by floor 8 | 20 | 12 | 11 |
+| potions used | 157 | 29 | 185 |
+| potions held at death | 0 | 2.16 | 0.38 |
+| Defend when attacked and playable | 40% | 16% | 17% |
+
+**Main comparison, `sft-v2` minus `sft-v1`: +1.14 floors [-0.06, +2.46], p = 0.118.** Further on 20 seeds, the same on
+19, less far on 11. Not a clear difference. Against untrained `direct`: +3.30 [+1.44, +5.16], p = 0.002;
+act 1 clears p = 0.007.
+
+- **The hoarding is mostly gone**, which was the aim. 185 potions used, and never more than 1 left at death.
+- **Whether that makes it play better is open.** The direction is right, but 50 seeds can't settle a gain of
+  this size, and these seeds have been used for several choices.
+- **It still blocks less than the bot** (17% against 30%). The potion change was not meant to fix that.
+- **No sign of saving potions for hard fights was checked.** It may be using them too early.
+
 ## Limits to state in the paper
 
 - **The `baseline-v1` prompt leaks part of the draw order.** Fixed in `baseline-v2`. The dev runs that
