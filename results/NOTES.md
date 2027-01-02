@@ -738,6 +738,16 @@ act 1 clears p = 0.007.
 - **It still blocks less than the bot** (17% against 30%). The potion change was not meant to fix that.
 - **No sign of saving potions for hard fights was checked.** It may be using them too early.
 
+### Plan: `sft-v3`, four times the data (written before training)
+
+`python -m training.sft --name sft-v3 --potion-share 0.1 --n-train 20000`: the 5,000 examples of `sft-v2` plus 15,000 more,
+still 10% potion moves. One epoch, so 2,500 updates instead of 625, with the learning rate falling to 0 over
+the whole run. Validation set and all other settings are the same.
+
+Then `dev-sft-v3`: the 50 dev seeds, settings as `dev-sft-v2`. Main comparison: mean floor, paired by seed, `sft-v3`
+minus `sft-v2`. Also: Defend when attacked (17% before, the bot 30%), potions used (185) and held at death (0.38).
+Doubt noted beforehand: validation loss barely moved after the first few hundred updates in `sft-v1` and `sft-v2`.
+
 ## Limits to state in the paper
 
 - **The `baseline-v1` prompt leaks part of the draw order.** Fixed in `baseline-v2`. The dev runs that

@@ -2,6 +2,7 @@
 
     python -m training.sft --name sft-v1
     python -m training.sft --name sft-v2 --potion-share 0.1
+    python -m training.sft --name sft-v3 --potion-share 0.1 --n-train 20000
 """
 import argparse
 from pathlib import Path
@@ -21,6 +22,7 @@ _OUTPUT_DIR = _REPO_ROOT / "data" / "sft" / "output"
 def main():
     parser = argparse.ArgumentParser(prog="python -m training.sft")
     parser.add_argument("--name", required=True, help="new directory under data/sft/output")
+    parser.add_argument("--n-train", type=int, default=5_000, help="number of training examples")
     parser.add_argument("--potion-share", type=float, default=None, help="part of the training "
                         "examples that uses a potion (default: as recorded, about 0.03)")
     cli = parser.parse_args()
@@ -33,7 +35,7 @@ def main():
         policy.model, revision=policy.model_revision, dtype=torch.bfloat16)
     tokenizer = AutoTokenizer.from_pretrained(policy.model, revision=policy.model_revision)
 
-    train, val = load_data(n_train=5_000, n_val=200, potion_share=cli.potion_share)
+    train, val = load_data(n_train=cli.n_train, n_val=200, potion_share=cli.potion_share)
 
     args = SFTConfig(
         output_dir=str(output),
